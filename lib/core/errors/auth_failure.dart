@@ -26,6 +26,13 @@ class AuthFailure implements Exception {
     'Tu cuenta está deshabilitada. Contacta al administrador.',
   );
 
+  /// Firebase cerró la sesión porque se confirmó el correo nuevo [email]:
+  /// hay que entrar otra vez con ese correo.
+  factory AuthFailure.emailChanged(String email) => AuthFailure(
+    'Confirmaste tu nuevo correo $email. Por seguridad, inicia sesión de '
+    'nuevo con ese correo.',
+  );
+
   factory AuthFailure.accountSuspended(DateTime? until) {
     if (until == null) return const AuthFailure('Tu cuenta está suspendida.');
     final date =

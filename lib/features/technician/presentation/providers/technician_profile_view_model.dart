@@ -12,6 +12,8 @@ class TechnicianProfileViewModel extends ChangeNotifier {
   TechnicianProfileViewModel({AuthSession? session})
     : _session = session ?? AuthSession.instance {
     _session.addListener(notifyListeners);
+    // Por si ya se confirmó el correo nuevo con la sesión abierta.
+    _session.syncConfirmedEmail();
   }
 
   static const _noData = 'Sin registrar';

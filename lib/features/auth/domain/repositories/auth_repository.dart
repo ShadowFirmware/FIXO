@@ -11,5 +11,13 @@ abstract interface class AuthRepository {
   /// la cuenta ya no tiene acceso.
   Future<AppUser?> restoreSession();
 
+  /// Si el usuario [uid] confirmó su correo nuevo con la sesión abierta, lo
+  /// aplica en su perfil y devuelve el perfil actualizado. Devuelve `null`
+  /// si no hay un cambio de correo confirmado o no se pudo revisar.
+  ///
+  /// Lanza [AuthFailure] y cierra la sesión si Firebase ya la invalidó por
+  /// el cambio de correo.
+  Future<AppUser?> syncConfirmedEmail(String uid);
+
   Future<void> signOut();
 }

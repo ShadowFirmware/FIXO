@@ -1,5 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fixo/core/errors/auth_failure.dart';
 import 'package:fixo/core/errors/profile_failure.dart';
 import 'package:fixo/core/utils/validators.dart';
+import 'package:fixo/features/auth/data/models/user_model.dart';
+import 'package:fixo/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:fixo/features/auth/domain/entities/app_user.dart';
 import 'package:fixo/features/auth/presentation/providers/auth_session.dart';
 import 'package:fixo/features/resident/data/datasources/profile_remote_data_source.dart';
 import 'package:fixo/features/resident/data/repositories/profile_repository_impl.dart';
@@ -16,6 +21,7 @@ void main() {
   _editProfileViewModel();
   _profileRepositoryImpl();
   _profileValidators();
+  _confirmedEmail();
 }
 
 /// HU-2.2 Modificar perfil.
@@ -210,4 +216,165 @@ class _FailingDataSource implements ProfileRemoteDataSource {
     required String uid,
     required String email,
   }) async => throw firestoreError(code);
+}
+
+/// Correo nuevo confirmado con la sesión abierta: se aplica sin cerrar la
+/// sesión, o se pide entrar de nuevo si Firebase ya la cerró.
+void _confirmedEmail() {
+  /// Residente que pidió cambiar su correo a `nuevo@correo.com`.
+  UserModel residentWithPending() => const UserModel(
+    uid: 'uid-residente',
+    name: 'María López Hernández',
+    email: 'maria@correo.com',
+    phone: '7771112233',
+    role: UserRole.resident,
+    accountStatus: AccountStatus.active,
+    housingId: 'vivienda-4b',
+    pendingEmail: 'nuevo@correo.com',
+    pendingEmailLinkSent: true,
+  );
+
+  /// Sesión abierta con el correo que tiene Authentication.
+  FakeAuthRemoteDataSource remote(String authEmail, {UserModel? user}) {
+    final profile = user ?? residentWithPending();
+    return FakeAuthRemoteDataSource(
+      profiles: {profile.uid: profile},
+      currentUid: profile.uid,
+      currentEmail: authEmail,
+    );
+  }
+
+  group('correo confirmado con la sesión abierta', () {
+    test('PU-750 si ya se abrió el enlace, se aplica el correo nuevo sin '
+        'cerrar la sesión', () async {
+      final source = remote('nuevo@correo.com');
+      final user = await AuthRepositoryImpl(remote: source)
+          .syncConfirmedEmail('uid-residente');
+
+      expect(source.reloadCalls, 1);
+      expect(source.confirmedEmails, {'uid-residente': 'nuevo@correo.com'});
+      expect(user?.email, 'nuevo@correo.com');
+      expect(source.signOutCalls, 0);
+    });
+
+    test('PU-751 sin cambio pendiente o sin abrir el enlace no cambia '
+        'nada', () async {
+      final withoutPending = remote(
+        'maria@correo.com',
+        user: const UserModel(
+          uid: 'uid-residente',
+          name: 'María López Hernández',
+          email: 'maria@correo.com',
+          phone: '7771112233',
+          role: UserRole.resident,
+          accountStatus: AccountStatus.active,
+        ),
+      );
+      expect(
+        await AuthRepositoryImpl(remote: withoutPending)
+            .syncConfirmedEmail('uid-residente'),
+        isNull,
+      );
+      // Sin cambio pendiente ni siquiera se consulta Authentication.
+      expect(withoutPending.reloadCalls, 0);
+
+      final notConfirmed = remote('maria@correo.com');
+      expect(
+        await AuthRepositoryImpl(remote: notConfirmed)
+            .syncConfirmedEmail('uid-residente'),
+        isNull,
+      );
+      expect(notConfirmed.reloadCalls, 1);
+      expect(notConfirmed.confirmedEmails, isEmpty);
+    });
+
+    test('PU-752 si Firebase cerró la sesión por el cambio, se pide entrar '
+        'con el correo nuevo; sin conexión se reintenta después', () async {
+      final ended = remote('maria@correo.com')
+        ..reloadError = FirebaseAuthException(code: 'user-token-expired');
+      await expectLater(
+        AuthRepositoryImpl(remote: ended).syncConfirmedEmail('uid-residente'),
+        throwsA(
+          isA<AuthFailure>().having(
+            (f) => f.message,
+            'message',
+            contains('nuevo@correo.com'),
+          ),
+        ),
+      );
+      expect(ended.signOutCalls, 1);
+
+      final offline = remote('maria@correo.com')
+        ..reloadError = FirebaseAuthException(code: 'network-request-failed');
+      expect(
+        await AuthRepositoryImpl(remote: offline)
+            .syncConfirmedEmail('uid-residente'),
+        isNull,
+      );
+      expect(offline.signOutCalls, 0);
+    });
+
+    test('PU-753 al abrir la app se aplica el correo confirmado; si la '
+        'sesión ya no es válida, se pide iniciar sesión', () async {
+      final confirmed = remote('nuevo@correo.com');
+      final user = await AuthRepositoryImpl(remote: confirmed).restoreSession();
+      expect(confirmed.reloadCalls, 1);
+      expect(user?.email, 'nuevo@correo.com');
+      expect(confirmed.confirmedEmails, {'uid-residente': 'nuevo@correo.com'});
+
+      final ended = remote('maria@correo.com')
+        ..reloadError = FirebaseAuthException(code: 'user-token-expired');
+      expect(await AuthRepositoryImpl(remote: ended).restoreSession(), isNull);
+      expect(ended.signOutCalls, 1);
+
+      // Sin conexión entra con lo que ya tiene.
+      final offline = remote('maria@correo.com')
+        ..reloadError = FirebaseAuthException(code: 'network-request-failed');
+      expect(
+        (await AuthRepositoryImpl(remote: offline).restoreSession())?.email,
+        'maria@correo.com',
+      );
+    });
+
+    test('PU-754 la sesión muestra el correo nuevo o se cierra con el motivo; '
+        'el perfil lo revisa al abrirse', () async {
+      final repository = FakeAuthRepository()
+        ..syncedUser = residentWithPending().copyWithEmail('nuevo@correo.com');
+      final session = AuthSession.withRepository(repository)
+        ..start(residentWithPending());
+      var changes = 0;
+      session.addListener(() => changes++);
+
+      await session.syncConfirmedEmail();
+      expect(session.currentUser?.email, 'nuevo@correo.com');
+      expect(changes, 1);
+      expect(session.endedMessage, isNull);
+
+      repository
+        ..syncedUser = null
+        ..syncError = AuthFailure.emailChanged('nuevo@correo.com');
+      await session.syncConfirmedEmail();
+      expect(session.isAuthenticated, isFalse);
+      expect(session.endedMessage, contains('nuevo@correo.com'));
+      session.clearEndedMessage();
+      expect(session.endedMessage, isNull);
+
+      // Sin sesión no se revisa nada.
+      final calls = repository.syncedUids.length;
+      await session.syncConfirmedEmail();
+      expect(repository.syncedUids, hasLength(calls));
+
+      // Al abrir el perfil se revisa el correo.
+      final profileRepository = FakeAuthRepository();
+      final profileSession = AuthSession.withRepository(profileRepository)
+        ..start(residentWithPending());
+      final viewModel = ProfileViewModel(
+        session: profileSession,
+        housings: FakeHousingRepository(),
+      );
+      addTearDown(viewModel.dispose);
+      await pumpEventQueue();
+      expect(profileRepository.syncedUids, ['uid-residente']);
+    });
+  });
 }

@@ -2,19 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/theme/app_theme.dart';
+import '../features/auth/presentation/providers/auth_session.dart';
 import '../features/notifications/presentation/providers/notification_alerts.dart';
 import 'routes/app_router.dart';
 import 'routes/route_names.dart';
 
 class FixoApp extends StatefulWidget {
-  const FixoApp({super.key});
+  const FixoApp({super.key, this.session});
+
+  /// Solo para pruebas; normalmente se usa [AuthSession.instance].
+  final AuthSession? session;
 
   @override
   State<FixoApp> createState() => _FixoAppState();
 }
 
-class _FixoAppState extends State<FixoApp> {
+class _FixoAppState extends State<FixoApp> with WidgetsBindingObserver {
   final _navigatorKey = GlobalKey<NavigatorState>();
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  late final AuthSession _session = widget.session ?? AuthSession.instance;
 
   /// Notificaciones del teléfono con los avisos nuevos (HU-6.1).
   late final _alerts = NotificationAlerts(navigatorKey: _navigatorKey);
@@ -23,18 +30,48 @@ class _FixoAppState extends State<FixoApp> {
   void initState() {
     super.initState();
     _alerts.attach();
+    WidgetsBinding.instance.addObserver(this);
+    _session.addListener(_onSessionChanged);
   }
 
   @override
   void dispose() {
+    _session.removeListener(_onSessionChanged);
+    WidgetsBinding.instance.removeObserver(this);
     _alerts.dispose();
     super.dispose();
+  }
+
+  /// Al volver a la app se revisa si el usuario ya abrió el enlace de su
+  /// correo nuevo, por ejemplo desde la aplicación de correo.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _session.syncConfirmedEmail();
+  }
+
+  /// Si la sesión se cerró sin que el usuario lo pidiera (por ejemplo,
+  /// porque Firebase la invalidó al confirmar el correo nuevo), se vuelve al
+  /// inicio de sesión y se explica por qué.
+  void _onSessionChanged() {
+    final message = _session.endedMessage;
+    if (message == null || _session.isAuthenticated) return;
+    _session.clearEndedMessage();
+    _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+      RouteNames.login,
+      (_) => false,
+    );
+    _messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(duration: const Duration(seconds: 8), content: Text(message)),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: _messengerKey,
       title: 'FIXO',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,

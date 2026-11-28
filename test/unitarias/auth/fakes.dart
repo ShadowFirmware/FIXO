@@ -74,6 +74,19 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   @override
   String? currentEmail;
 
+  /// Error que lanza [reloadCurrentEmail], por ejemplo `user-token-expired`
+  /// cuando Firebase cerró la sesión al confirmar el correo nuevo.
+  Exception? reloadError;
+
+  int reloadCalls = 0;
+
+  @override
+  Future<String?> reloadCurrentEmail() async {
+    reloadCalls++;
+    if (reloadError != null) throw reloadError!;
+    return currentUid == null ? null : currentEmail;
+  }
+
   /// UID → correo aplicado con [confirmEmail].
   final confirmedEmails = <String, String>{};
 
@@ -164,6 +177,21 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<AppUser?> restoreSession() async => user;
+
+  /// Lo que devuelve [syncConfirmedEmail]: por defecto, ningún cambio.
+  AppUser? syncedUser;
+
+  /// Error que lanza [syncConfirmedEmail], por ejemplo la sesión cerrada.
+  Object? syncError;
+
+  final syncedUids = <String>[];
+
+  @override
+  Future<AppUser?> syncConfirmedEmail(String uid) async {
+    syncedUids.add(uid);
+    if (syncError != null) throw syncError!;
+    return syncedUser;
+  }
 
   @override
   Future<void> signOut() async {}

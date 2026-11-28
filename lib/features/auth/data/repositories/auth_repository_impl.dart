@@ -32,11 +32,68 @@ class AuthRepositoryImpl implements AuthRepository {
     final uid = _remote.currentUid;
     if (uid == null) return null;
     try {
+      // La sesión guardada puede tener el correo anterior: se vuelve a leer
+      // para aplicar el correo que se confirmó mientras la app estaba
+      // cerrada.
+      await _remote.reloadCurrentEmail();
+    } on FirebaseAuthException catch (e) {
+      if (_sessionEnded(e)) {
+        await _remote.signOut();
+        return null;
+      }
+      // Sin conexión se entra con lo que ya se tiene.
+    } on Exception {
+      // Igual que sin conexión.
+    }
+    try {
       return await _loadProfile(uid);
     } on Exception {
       return null;
     }
   }
+
+  @override
+  Future<AppUser?> syncConfirmedEmail(String uid) async {
+    final UserModel? user;
+    try {
+      user = await _remote.fetchUser(uid);
+    } on Exception {
+      return null;
+    }
+    final pending = user?.pendingEmail;
+    if (user == null || pending == null) return null;
+
+    final String? email;
+    try {
+      email = await _remote.reloadCurrentEmail();
+    } on FirebaseAuthException catch (e) {
+      if (!_sessionEnded(e)) return null;
+      // Firebase invalida la sesión al confirmarse el correo nuevo: se cierra
+      // y se pide entrar con ese correo.
+      await _remote.signOut();
+      throw AuthFailure.emailChanged(pending);
+    } on Exception {
+      return null;
+    }
+    if (email?.toLowerCase() != pending) return null;
+
+    try {
+      await _remote.confirmEmail(uid, pending);
+    } on Exception {
+      // Se vuelve a intentar en la siguiente revisión o al iniciar sesión.
+      return null;
+    }
+    return user.copyWithEmail(pending);
+  }
+
+  /// Códigos con los que Firebase indica que la sesión ya no es válida, por
+  /// ejemplo después de confirmar un cambio de correo.
+  static bool _sessionEnded(FirebaseAuthException e) => const {
+    'user-token-expired',
+    'invalid-user-token',
+    'user-not-found',
+    'user-disabled',
+  }.contains(e.code);
 
   @override
   Future<void> signOut() => _remote.signOut();

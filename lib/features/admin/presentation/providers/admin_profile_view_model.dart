@@ -12,6 +12,8 @@ class AdminProfileViewModel extends ChangeNotifier {
     : _session = session ?? AuthSession.instance,
       _housings = housings ?? HousingRepositoryImpl() {
     _session.addListener(_onSessionChanged);
+    // Por si ya se confirmó el correo nuevo con la sesión abierta.
+    _session.syncConfirmedEmail();
     _loadHousing();
   }
 
