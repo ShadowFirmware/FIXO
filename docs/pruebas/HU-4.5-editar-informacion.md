@@ -50,7 +50,7 @@ Verificar que el administrador pueda editar el nombre, correo y teléfono de res
 
 | Tipo | Herramienta | Ubicación | Firebase |
 |---|---|---|---|
-| Unitarias y de widgets (PU) | `flutter_test` | `test/unitarias/admin/admin_users_test.dart` | Simulado con fakes |
+| Unitarias y de widgets (PU) | `flutter_test` | `test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart` | Simulado con fakes |
 | Manuales (PM) | App en emulador, teléfono o navegador | — | Proyecto real `fixo-a7763` |
 
 ## 5. Entorno
@@ -62,7 +62,7 @@ Verificar que el administrador pueda editar el nombre, correo y teléfono de res
 ## 6. Casos de prueba unitarios
 
 ```bash
-flutter test test/unitarias/admin/admin_users_test.dart
+flutter test test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart
 ```
 
 | ID | Caso | Resultado esperado |
@@ -70,7 +70,7 @@ flutter test test/unitarias/admin/admin_users_test.dart
 | PU-576 | Editar un residente con otra vivienda | Se guarda con la vivienda nueva |
 | PU-590 | Editar el teléfono de un residente | No pide rol ni contraseña; pide confirmar, guarda y avisa "Residente actualizado correctamente." |
 | PU-596 | Cambiar la especialidad de un técnico y cancelar | Pide confirmar; al descartar se cierra sin guardar |
-| PU-597 a PU-600 | Cambiar el correo de un usuario (`test/unitarias/auth/pending_email_test.dart`) | El correo queda en `correoPendiente`; al iniciar sesión se envía el enlace una sola vez; si falla, entra igual; el administrador ve el aviso |
+| PU-597 a PU-600 | Cambiar el correo de un usuario (`test/unitarias/auth/hu_4_5_editar_informacion_test.dart`) | El correo queda en `correoPendiente`; al iniciar sesión se envía el enlace una sola vez; si falla, entra igual; el administrador ve el aviso |
 
 ## 7. Casos de prueba manuales
 

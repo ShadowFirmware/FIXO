@@ -70,10 +70,10 @@ Las pruebas de la pantalla usan un reloj fijo: lunes 9 de noviembre de 2026, 9:0
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/technician/assigned_incident_detail_data_test.dart test/unitarias/technician/assigned_incident_detail_test.dart
+flutter test test/unitarias/technician/hu_3_4_consultar_detalles_evidencias_test.dart
 ```
 
-### 7.1 Reglas y cálculos — `assigned_incident_detail_data_test.dart`
+### 7.1 Reglas y cálculos — `hu_3_4_consultar_detalles_evidencias_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -82,7 +82,7 @@ flutter test test/unitarias/technician/assigned_incident_detail_data_test.dart t
 | PU-530 | T 3.4.6 | Un residente intenta comenzar la atención | Se niega y no se guarda nada; el técnico sí puede |
 | PU-531 | T 3.4.3, T 3.4.4 | Tiempo para la llegada y resumen de evidencias | "Faltan 45 min", "Faltan 2 h 15 min", "Faltan 1 d 3 h", "La hora estimada pasó hace 30 min"; "1 foto", "2 fotos · 1 video", "2 videos" |
 
-### 7.2 Pantalla de detalle — `assigned_incident_detail_test.dart`
+### 7.2 Pantalla de detalle — `hu_3_4_consultar_detalles_evidencias_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

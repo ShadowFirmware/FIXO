@@ -44,7 +44,7 @@ Verificar que el residente pueda consultar su perfil con su nombre, correo, tel√
 
 | Tipo | Herramienta | Ubicaci√≥n | Firebase |
 |---|---|---|---|
-| Unitarias (PU) | `flutter_test` | `test/unitarias/resident/profile_view_model_test.dart`, `test/unitarias/housing/housing_test.dart` | Simulado con fakes |
+| Unitarias (PU) | `flutter_test` | `test/unitarias/resident/hu_2_1_consultar_perfil_test.dart` | Simulado con fakes |
 | Manuales (PM) | App en emulador, tel√©fono o navegador | ‚Äî | Proyecto real `fixo-a7763` |
 
 ## 5. Entorno
@@ -64,7 +64,7 @@ Verificar que el residente pueda consultar su perfil con su nombre, correo, tel√
 ## 7. Casos de prueba unitarios
 
 ```bash
-flutter test test/unitarias/resident/profile_view_model_test.dart test/unitarias/housing/housing_test.dart
+flutter test test/unitarias/resident/hu_2_1_consultar_perfil_test.dart
 ```
 
 | ID | Caso | Resultado esperado |

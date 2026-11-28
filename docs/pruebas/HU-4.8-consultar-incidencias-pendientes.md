@@ -80,10 +80,10 @@ Las incidencias se registran como residente (HU 2.3) o se editan en la consola d
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/pending_incidents_view_model_test.dart test/unitarias/admin/incident_admin_repository_impl_test.dart test/unitarias/admin/admin_pending_incidents_screen_test.dart
+flutter test test/unitarias/admin/hu_4_8_consultar_incidencias_pendientes_test.dart
 ```
 
-### 7.1 ViewModel — `pending_incidents_view_model_test.dart`
+### 7.1 ViewModel — `hu_4_8_consultar_incidencias_pendientes_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -98,7 +98,7 @@ flutter test test/unitarias/admin/pending_incidents_view_model_test.dart test/un
 | PU-424 | Asignar con técnico y hora futura | Se llama al repositorio y se muestra "Incidencia INC-0001 asignada." |
 | PU-425 | Asignar una incidencia que otro administrador ya atendió | Se muestra el aviso de que la incidencia ya no está pendiente |
 
-### 7.2 Repositorio — `incident_admin_repository_impl_test.dart`
+### 7.2 Repositorio — `hu_4_8_consultar_incidencias_pendientes_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -110,7 +110,7 @@ flutter test test/unitarias/admin/pending_incidents_view_model_test.dart test/un
 | PU-431 | La incidencia ya no está pendiente / el técnico ya no está disponible | Se traducen a `IncidentFailure.notPending` y `IncidentFailure.technicianUnavailable` |
 | PU-432 | Rechazar con espacios al inicio y al final | Se guarda "No procede" sin espacios extra |
 
-### 7.3 Pantallas — `admin_pending_incidents_screen_test.dart`
+### 7.3 Pantallas — `hu_4_8_consultar_incidencias_pendientes_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|

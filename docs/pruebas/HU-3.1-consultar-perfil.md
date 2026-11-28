@@ -75,7 +75,7 @@ Para ejecutarlos:
 flutter test test/unitarias/technician
 ```
 
-### 7.1 ViewModel del perfil del técnico — `technician_profile_view_model_test.dart`
+### 7.1 ViewModel del perfil del técnico — `hu_3_1_consultar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -87,7 +87,7 @@ flutter test test/unitarias/technician
 | PU-496 | Sin sesión no se muestran datos de ningún usuario | Muestra "Sin registrar", iniciales "?" y cuenta no activa |
 | PU-497 | Al cambiar o cerrar la sesión se actualizan los datos | Muestra los datos del nuevo usuario y, al cerrar sesión, los valores por defecto |
 
-### 7.2 Pantalla de perfil del técnico — `technician_profile_screen_test.dart`
+### 7.2 Pantalla de perfil del técnico — `hu_3_1_consultar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|

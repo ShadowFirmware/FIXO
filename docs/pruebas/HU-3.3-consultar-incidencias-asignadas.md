@@ -65,10 +65,10 @@ Verificar que el técnico vea únicamente las incidencias que le asignaron, en e
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/technician/assigned_incidents_data_test.dart test/unitarias/technician/assigned_incidents_test.dart
+flutter test test/unitarias/technician/hu_3_3_consultar_incidencias_asignadas_test.dart
 ```
 
-### 7.1 Datos, permisos y orden — `assigned_incidents_data_test.dart`
+### 7.1 Datos, permisos y orden — `hu_3_3_consultar_incidencias_asignadas_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -79,7 +79,7 @@ flutter test test/unitarias/technician/assigned_incidents_data_test.dart test/un
 | PU-519 | T 3.3.3 | Incidencias con y sin hora estimada | Primero la llegada más próxima; las que no tienen hora van al final, por folio |
 | PU-520 | T 3.3.4 | Detalle de una incidencia propia, inexistente y de otro técnico; detalle pedido por un administrador | Se muestra la propia; la de otro técnico y la del administrador se niegan |
 
-### 7.2 ViewModel y pantallas — `assigned_incidents_test.dart`
+### 7.2 ViewModel y pantallas — `hu_3_3_consultar_incidencias_asignadas_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

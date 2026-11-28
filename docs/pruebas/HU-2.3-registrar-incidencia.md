@@ -83,10 +83,10 @@ Los fakes están en `test/unitarias/incidents/fakes.dart`. Simulan el contador d
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/incidents test/unitarias/resident/register_incident_view_model_test.dart
+flutter test test/unitarias/incidents test/unitarias/resident/hu_2_3_registrar_incidencia_test.dart
 ```
 
-### 7.1 Estructura de datos (T 2.3.2) — `incident_model_test.dart`
+### 7.1 Estructura de datos (T 2.3.2) — `hu_2_3_registrar_incidencia_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -94,21 +94,21 @@ flutter test test/unitarias/incidents test/unitarias/resident/register_incident_
 | PU-62 | Escribir una incidencia nueva | `estado: pendiente`, sin técnico ni hora estimada y con fecha del servidor |
 | PU-63 | Tipo `gas` o estado `abierta` | Se rechaza el documento |
 
-### 7.2 Validaciones (T 2.3.5) — `incident_validators_test.dart`
+### 7.2 Validaciones (T 2.3.5) — `hu_2_3_registrar_incidencia_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
 | PU-75 | Título vacío, de menos de 5 o de más de 80 caracteres | "Ingresa un título", "El título debe tener al menos 5 caracteres" o "El título no debe pasar de 80 caracteres" |
 | PU-76 | Descripción vacía, de menos de 10 o de más de 500 caracteres | "Describe el problema", "La descripción debe tener al menos 10 caracteres" o "La descripción no debe pasar de 500 caracteres" |
 
-### 7.3 Carga de evidencias (T 2.3.4) — `evidence_storage_test.dart`
+### 7.3 Carga de evidencias (T 2.3.4) — `hu_2_3_registrar_incidencia_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
 | PU-77 | Subir una foto y un video | Se envían a `/image/upload` y `/video/upload` de Cloudinary y se devuelven sus URLs en orden |
 | PU-78 | Cloudinary rechaza el archivo o no hay conexión | Se lanza un error de carga; si es por la red, se indica que fue por la conexión |
 
-### 7.4 Registro (T 2.3.6 a T 2.3.9) — `register_incident_test.dart`
+### 7.4 Registro (T 2.3.6 a T 2.3.9) — `hu_2_3_registrar_incidencia_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -118,7 +118,7 @@ flutter test test/unitarias/incidents test/unitarias/resident/register_incident_
 | PU-67 | Residente sin vivienda o usuario técnico | "No tienes una vivienda asignada…" o "Solo los residentes…"; no se guarda nada |
 | PU-68 | Falla la subida de evidencias o no hay internet | "No se pudieron subir las evidencias…" o "No hay conexión…"; no se guarda la incidencia ni el aviso |
 
-### 7.5 Formulario — `register_incident_view_model_test.dart`
+### 7.5 Formulario — `hu_2_3_registrar_incidencia_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

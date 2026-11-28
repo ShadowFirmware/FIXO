@@ -71,10 +71,10 @@ La consulta y la revisión viven en el módulo del administrador (`ConductReview
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/conduct_review_test.dart test/unitarias/admin/conduct_review_screen_test.dart
+flutter test test/unitarias/admin/hu_7_3_revisar_validar_reportes_test.dart
 ```
 
-### 7.1 Datos, reglas y ViewModel — `conduct_review_test.dart`
+### 7.1 Datos, reglas y ViewModel — `hu_7_3_revisar_validar_reportes_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -93,7 +93,7 @@ flutter test test/unitarias/admin/conduct_review_test.dart test/unitarias/admin/
 | PU-699 | Otro administrador lo validó y a esta sesión aún no le llega | La transacción lo rechaza y se muestra que ya fue revisado |
 | PU-700 | Sin conexión al validar; sin sesión | No se guarda, el reporte sigue pendiente y se muestra el mensaje |
 
-### 7.2 Pantalla — `conduct_review_screen_test.dart`
+### 7.2 Pantalla — `hu_7_3_revisar_validar_reportes_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|

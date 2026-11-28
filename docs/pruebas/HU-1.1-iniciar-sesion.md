@@ -46,7 +46,7 @@ Verificar que un usuario registrado pueda iniciar sesión con su correo y contra
 | Tipo | Herramienta | Ubicación | Firebase |
 |---|---|---|---|
 | Unitarias (PU) | `flutter_test` | `test/unitarias/auth/` | Simulado con fakes, sin conexión |
-| Widget | `flutter_test` | `test/widget_test.dart` | No se usa |
+| Widget | `flutter_test` | `test/unitarias/auth/hu_1_1_iniciar_sesion_test.dart` | No se usa |
 | Manuales (PM) | App en emulador o teléfono | — | Proyecto real `fixo-a7763` |
 
 Las pruebas unitarias reemplazan Firebase por `FakeAuthRemoteDataSource` (en `test/unitarias/auth/fakes.dart`) para probar la lógica sin internet y con resultados repetibles.
@@ -78,7 +78,7 @@ Para ejecutarlos:
 flutter test test/unitarias
 ```
 
-### 7.1 Estructura de datos (T 1.1.2) — `user_model_test.dart`
+### 7.1 Estructura de datos (T 1.1.2) — `hu_1_1_iniciar_sesion_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -89,7 +89,7 @@ flutter test test/unitarias
 | PU-05 | Guardar un usuario | No se guarda la contraseña ni campos de otros roles |
 | PU-06 | Guardar un técnico nuevo | Conducta `bueno`, 0 reportes y disponible |
 
-### 7.2 Validación de credenciales (T 1.1.3) — `auth_repository_impl_test.dart`
+### 7.2 Validación de credenciales (T 1.1.3) — `hu_1_1_iniciar_sesion_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -102,7 +102,7 @@ flutter test test/unitarias
 | PU-13 | Cuenta en Authentication sin documento en `usuarios` | "Este usuario no está registrado en el sistema." y se cierra la sesión |
 | PU-14 | Sin permiso para leer `usuarios` | Error genérico y se cierra la sesión |
 
-### 7.3 Control de acceso y sesión (T 1.1.4) — `auth_repository_impl_test.dart`
+### 7.3 Control de acceso y sesión (T 1.1.4) — `hu_1_1_iniciar_sesion_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -116,7 +116,7 @@ flutter test test/unitarias
 | PU-22 | Sesión guardada de una cuenta dada de baja | No se recupera y se cierra la sesión |
 | PU-23 | Cerrar sesión | Se borra la sesión guardada |
 
-### 7.4 Mensajes de error (T 1.1.6) — `login_view_model_test.dart` y `validators_test.dart`
+### 7.4 Mensajes de error (T 1.1.6) — `hu_1_1_iniciar_sesion_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -130,7 +130,7 @@ flutter test test/unitarias
 | PU-31 | Contraseña vacía | "Ingresa tu contraseña" |
 | PU-32 | Contraseña escrita | Sin error |
 
-### 7.5 Redirección por rol (T 1.1.5) — `role_redirect_test.dart`
+### 7.5 Redirección por rol (T 1.1.5) — `hu_1_1_iniciar_sesion_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -171,7 +171,7 @@ Se ejecutan en la app con el proyecto real de Firebase y los datos de la secció
 | Conjunto | Pruebas | Resultado |
 |---|---|---|
 | Unitarias (`test/unitarias`) | 35 | Aprobadas |
-| Widget (`test/widget_test.dart`) | 3 | Aprobadas |
+| Widget (`test/unitarias/auth/hu_1_1_iniciar_sesion_test.dart`) | 3 | Aprobadas |
 | **Total** | **38** | **Aprobadas** |
 
 ### Manuales

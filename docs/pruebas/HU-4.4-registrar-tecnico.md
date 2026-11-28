@@ -45,7 +45,7 @@ Verificar que el administrador pueda registrar nuevos técnicos con sus datos b�
 
 | Tipo | Herramienta | Ubicación | Firebase |
 |---|---|---|---|
-| Unitarias y de widgets (PU) | `flutter_test` | `test/unitarias/admin/admin_users_test.dart` | Simulado con fakes |
+| Unitarias y de widgets (PU) | `flutter_test` | `test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart` | Simulado con fakes |
 | Manuales (PM) | App en emulador, teléfono o navegador | — | Proyecto real `fixo-a7763` |
 
 ## 5. Entorno
@@ -70,7 +70,7 @@ Verificar que el administrador pueda registrar nuevos técnicos con sus datos b�
 ## 7. Casos de prueba unitarios
 
 ```bash
-flutter test test/unitarias/admin/admin_users_test.dart
+flutter test test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart
 ```
 
 Son las mismas pruebas de la sección Usuarios que la HU 4.3 (PU-574 a PU-580). Las que tocan al técnico:

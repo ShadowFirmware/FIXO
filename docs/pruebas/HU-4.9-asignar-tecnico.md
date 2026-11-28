@@ -76,10 +76,10 @@ Las reglas de la asignación están en `AssignmentPlan`, que trabaja con los dat
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/assignment_plan_test.dart test/unitarias/admin/assign_incident_test.dart
+flutter test test/unitarias/admin/hu_4_9_asignar_tecnico_test.dart
 ```
 
-### 7.1 Reglas y datos guardados — `assignment_plan_test.dart`
+### 7.1 Reglas y datos guardados — `hu_4_9_asignar_tecnico_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -90,7 +90,7 @@ flutter test test/unitarias/admin/assignment_plan_test.dart test/unitarias/admin
 | PU-443 | T 4.9.7 | Aviso al residente | "Juan Pérez atenderá "Fuga en baño". Hora estimada de llegada: 2 de noviembre de 2026, 4:30 p. m." |
 | PU-444 | T 4.9.7 | Aviso al técnico | Título, tipo, departamento, detalles (recortados si son largos) y hora estimada |
 
-### 7.2 Formulario — `assign_incident_test.dart`
+### 7.2 Formulario — `hu_4_9_asignar_tecnico_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

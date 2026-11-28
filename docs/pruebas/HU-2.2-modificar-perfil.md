@@ -78,7 +78,7 @@ Para ejecutarlos:
 flutter test test/unitarias/resident
 ```
 
-### 7.1 Formulario y guardado — `edit_profile_view_model_test.dart`
+### 7.1 Formulario y guardado — `hu_2_2_modificar_perfil_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -89,13 +89,13 @@ flutter test test/unitarias/resident
 | PU-56 | T 2.2.6, T 2.2.7 | Guardar datos válidos | Guarda el nombre sin espacios de más y el teléfono; el perfil muestra los datos nuevos y la vivienda se conserva |
 | PU-57 | T 2.2.6 | Falla el guardado | Mensaje de error, deja de cargar y el perfil no cambia |
 
-### 7.2 Errores de Firestore (T 2.2.6) — `profile_repository_impl_test.dart`
+### 7.2 Errores de Firestore (T 2.2.6) — `hu_2_2_modificar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
 | PU-58 | `unavailable`, `permission-denied`, `not-found` y otro código | Sin conexión, sin permiso, perfil no encontrado y error genérico, cada uno con su mensaje |
 
-### 7.3 Validaciones (T 2.2.5) — `profile_validators_test.dart`
+### 7.3 Validaciones (T 2.2.5) — `hu_2_2_modificar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|

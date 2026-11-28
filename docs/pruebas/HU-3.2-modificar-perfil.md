@@ -80,7 +80,7 @@ Para ejecutarlos:
 flutter test test/unitarias/technician
 ```
 
-### 7.1 Formulario — `technician_edit_profile_screen_test.dart`
+### 7.1 Formulario — `hu_3_2_modificar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -96,7 +96,7 @@ flutter test test/unitarias/technician
 | PU-510 | Guardar un correo nuevo | Pide el enlace con el correo en minúsculas, avisa que debe confirmarlo y conserva el correo actual en el perfil |
 | PU-511 | No se puede enviar el enlace | Muestra el motivo, sigue en el formulario y no guarda ningún dato |
 
-### 7.2 Cambio de correo — `technician_email_change_test.dart`
+### 7.2 Cambio de correo — `hu_3_2_modificar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|

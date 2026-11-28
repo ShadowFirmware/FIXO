@@ -79,7 +79,7 @@ Para compartir el formulario con la HU 7.1, el motivo, la descripción, las evid
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/conduct_reports/report_resident_test.dart
+flutter test test/unitarias/conduct_reports/hu_7_2_reportar_residente_test.dart
 ```
 
 | ID | Tarea | Caso | Resultado esperado |

@@ -76,10 +76,10 @@ Para los estados se editan los mismos campos que en la HU 2.4 (sección 6 de su 
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/resident/incident_history_view_model_test.dart test/unitarias/resident/incident_history_screen_test.dart
+flutter test test/unitarias/resident/hu_2_5_historial_incidencias_test.dart
 ```
 
-### 7.1 Historial y filtros — `incident_history_view_model_test.dart`
+### 7.1 Historial y filtros — `hu_2_5_historial_incidencias_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -94,7 +94,7 @@ flutter test test/unitarias/resident/incident_history_view_model_test.dart test/
 | PU-98 | T 2.5.2 | Se registra una incidencia nueva; falla la conexión | Aparece primero sin recargar; luego mensaje de error |
 | PU-99 | T 2.5.7 | Dato adicional por estado | Asignada: llegada estimada; Resuelta: solución o fecha; Rechazada: motivo; Pendiente: nada |
 
-### 7.2 Pantalla — `incident_history_screen_test.dart`
+### 7.2 Pantalla — `hu_2_5_historial_incidencias_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

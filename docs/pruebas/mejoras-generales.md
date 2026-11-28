@@ -39,7 +39,7 @@ Verificar las mejoras de interfaz pedidas después de terminar las HU:
 ## 3. Casos de prueba unitarios
 
 ```bash
-flutter test test/unitarias/admin/admin_users_test.dart test/unitarias/admin/admin_navigation_test.dart test/unitarias/admin/housing_admin_test.dart test/unitarias/admin/admin_edit_profile_screen_test.dart test/unitarias/shared/ui_improvements_test.dart
+flutter test test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart test/unitarias/admin/mejoras_generales_test.dart test/unitarias/admin/hu_4_7_gestionar_lugares_residencia_test.dart test/unitarias/admin/hu_4_2_modificar_perfil_test.dart test/unitarias/shared/mejoras_generales_test.dart
 ```
 
 | ID | Mejora | Caso | Resultado esperado |

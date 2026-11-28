@@ -70,7 +70,7 @@ Verificar que el técnico pueda finalizar como resuelta una incidencia propia qu
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/technician/finalize_incident_test.dart
+flutter test test/unitarias/technician/hu_3_7_finalizar_incidencia_test.dart
 ```
 
 | ID | Tarea | Caso | Resultado esperado |

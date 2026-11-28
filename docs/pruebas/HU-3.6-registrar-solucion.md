@@ -70,10 +70,10 @@ Verificar que el técnico pueda registrar la solución de una incidencia propia 
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/technician/register_solution_data_test.dart test/unitarias/technician/register_solution_test.dart
+flutter test test/unitarias/technician/hu_3_6_registrar_solucion_test.dart
 ```
 
-### 7.1 Reglas y datos — `register_solution_data_test.dart`
+### 7.1 Reglas y datos — `hu_3_6_registrar_solucion_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -83,7 +83,7 @@ flutter test test/unitarias/technician/register_solution_data_test.dart test/uni
 | PU-549 | T 3.6.5 | Un residente intenta guardar; descripción corta; sin evidencias; datos completos | Se niega o se pide completar los datos sin subir nada; con los datos completos se guarda la descripción sin espacios sobrantes |
 | PU-550 | T 3.6.8 | Incidencias resueltas, en proceso y de otro técnico | El historial solo muestra las resueltas por el técnico, de la más reciente a la más antigua |
 
-### 7.2 ViewModel y pantallas — `register_solution_test.dart`
+### 7.2 ViewModel y pantallas — `hu_3_6_registrar_solucion_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

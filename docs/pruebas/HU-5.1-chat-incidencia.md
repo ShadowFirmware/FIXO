@@ -74,7 +74,7 @@ Verificar que el residente y el técnico de una incidencia puedan comunicarse po
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/communication/chat_test.dart
+flutter test test/unitarias/communication/hu_5_1_chat_incidencia_test.dart
 ```
 
 | ID | Tarea | Caso | Resultado esperado |

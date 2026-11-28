@@ -67,7 +67,7 @@ Verificar que el técnico pueda comenzar la atención solo de las incidencias qu
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/technician/start_attention_test.dart
+flutter test test/unitarias/technician/hu_3_5_comenzar_atencion_test.dart
 ```
 
 | ID | Tarea | Caso | Resultado esperado |

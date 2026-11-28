@@ -85,10 +85,10 @@ Verificar que el sistema lleve el historial de reportes de conducta validados y 
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/conduct_sanction_plan_test.dart
+flutter test test/unitarias/admin/hu_7_4_gestionar_conducta_sanciones_test.dart
 ```
 
-### 7.1 Reglas de sanciones — `conduct_sanction_plan_test.dart`
+### 7.1 Reglas de sanciones — `hu_7_4_gestionar_conducta_sanciones_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -130,7 +130,7 @@ flutter test test/unitarias/admin/conduct_sanction_plan_test.dart
 
 | Conjunto | Pruebas | Resultado |
 |---|---|---|
-| HU 7.4 (`conduct_sanction_plan_test.dart`) | 10 | Aprobadas |
+| HU 7.4 (`hu_7_4_gestionar_conducta_sanciones_test.dart`) | 10 | Aprobadas |
 | Proyecto completo (`flutter test`) | 429 | Aprobadas |
 
 ### Manuales
