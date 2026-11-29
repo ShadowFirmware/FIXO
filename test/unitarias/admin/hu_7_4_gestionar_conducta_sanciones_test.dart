@@ -144,6 +144,26 @@ void main() {
       expect(update, isEmpty);
     });
 
+    test('PU-762 el aviso dice el nombre del motivo, no el valor guardado', () {
+      expect(
+        ConductSanctionPlan.reasonLabel('falta_cooperacion'),
+        'Falta de cooperación',
+      );
+      expect(ConductSanctionPlan.reasonLabel('retraso'), 'Retraso');
+      expect(ConductSanctionPlan.reasonLabel(' Otro texto '), 'Otro texto');
+      expect(ConductSanctionPlan.reasonLabel(null), '');
+
+      final warning = ConductSanctionPlan.notices(
+        userId: 'u1',
+        reportId: 'r1',
+        validatedReports: 1,
+        reason: ConductSanctionPlan.reasonLabel('falta_cooperacion'),
+        now: now,
+      ).single;
+      expect(warning['mensaje'], contains('Motivo: Falta de cooperación'));
+      expect(warning['mensaje'], isNot(contains('falta_cooperacion')));
+    });
+
     test('PU-749 avisos de la sanción: advertencia y suspensión o '
         'deshabilitación', () {
       final suspended = ConductSanctionPlan.notices(

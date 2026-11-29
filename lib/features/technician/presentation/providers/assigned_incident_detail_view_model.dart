@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/conduct_report_failure.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../../core/utils/date_formats.dart';
@@ -60,6 +61,14 @@ class AssignedIncidentDetailViewModel extends ChangeNotifier {
       technician: _session.currentUser,
       id: _incidentId,
     ).listen(_onIncident, onError: _onError);
+  }
+
+  /// Vuelve a consultar la incidencia, sin dejar de mostrar lo que ya se
+  /// tiene. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    final changed = nextChange(this);
+    _listen();
+    return changed;
   }
 
   /// Vuelve a consultar la incidencia después de un error.

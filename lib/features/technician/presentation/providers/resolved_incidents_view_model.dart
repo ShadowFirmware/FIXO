@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../auth/presentation/providers/auth_session.dart';
 import '../../../incidents/domain/entities/incident.dart';
@@ -116,6 +117,14 @@ class ResolvedIncidentsViewModel extends ChangeNotifier {
     _subscription?.cancel();
     _subscription = _watch(technician: _session.currentUser)
         .listen(_onIncidents, onError: _onError);
+  }
+
+  /// Vuelve a consultar el historial, sin dejar de mostrar lo que ya se
+  /// tiene. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    final changed = nextChange(this);
+    _listen();
+    return changed;
   }
 
   /// Vuelve a consultar el historial después de un error.

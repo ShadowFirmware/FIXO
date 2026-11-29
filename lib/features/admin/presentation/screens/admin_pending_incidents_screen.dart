@@ -54,7 +54,12 @@ class _AdminPendingIncidentsScreenState
               onSelected: _viewModel.setTypeFilter,
             ),
             if (_viewModel.isSaving) const LinearProgressIndicator(),
-            Expanded(child: _content(context)),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _viewModel.refresh,
+                child: _content(context),
+              ),
+            ),
           ],
         ),
       ),
@@ -85,6 +90,7 @@ class _AdminPendingIncidentsScreenState
     final isMobile = MediaQuery.sizeOf(context).width < 900;
     if (isMobile) {
       return ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(12),
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(height: 8),

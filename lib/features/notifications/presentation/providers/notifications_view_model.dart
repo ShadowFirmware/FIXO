@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../../app/routes/route_names.dart';
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/notification_failure.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../auth/domain/entities/app_user.dart';
@@ -64,6 +65,21 @@ class NotificationsViewModel extends ChangeNotifier {
       _notify();
       return;
     }
+    _subscribe(user);
+  }
+
+  /// Vuelve a consultar los avisos, sin dejar de mostrar los que ya se
+  /// tienen. Se completa al llegar los datos o el error.
+  Future<void> refresh() async {
+    final user = _session.currentUser;
+    if (user == null) return;
+    final changed = nextChange(this);
+    _subscription?.cancel();
+    _subscribe(user);
+    await changed;
+  }
+
+  void _subscribe(AppUser user) {
     final Stream<List<AppNotification>> stream;
     try {
       stream = _repository.watchFor(user.uid);

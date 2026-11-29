@@ -83,7 +83,12 @@ class _AdminConductReportsScreenState extends State<AdminConductReportsScreen> {
           children: [
             _StatusFilter(viewModel: _viewModel),
             if (_viewModel.isSaving) const LinearProgressIndicator(),
-            Expanded(child: _content(context)),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _viewModel.refresh,
+                child: _content(context),
+              ),
+            ),
           ],
         ),
       ),
@@ -115,6 +120,7 @@ class _AdminConductReportsScreenState extends State<AdminConductReportsScreen> {
     final isMobile = MediaQuery.sizeOf(context).width < 900;
     if (isMobile) {
       return ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(12),
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(height: 8),

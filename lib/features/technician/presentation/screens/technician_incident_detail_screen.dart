@@ -166,8 +166,9 @@ class _TechnicianIncidentDetailScreenState
                   )
                 : null,
           ),
-          AssignedIncidentDetailState.loaded => _DetailBody(
-            viewModel: _viewModel,
+          AssignedIncidentDetailState.loaded => RefreshIndicator(
+            onRefresh: _viewModel.refresh,
+            child: _DetailBody(viewModel: _viewModel),
           ),
         },
       ),

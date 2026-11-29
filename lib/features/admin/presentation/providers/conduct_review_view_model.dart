@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/conduct_report_failure.dart';
 import '../../../auth/presentation/providers/auth_session.dart';
 import '../../../conduct_reports/domain/entities/conduct_report.dart';
@@ -63,6 +64,16 @@ class ConductReviewViewModel extends ChangeNotifier {
       if (report.id == id) return report;
     }
     return null;
+  }
+
+  /// Vuelve a consultar los reportes, sin dejar de mostrar los que ya se
+  /// tienen. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    _subscription?.cancel();
+    _subscription = null;
+    final changed = nextChange(this);
+    start();
+    return changed;
   }
 
   void start() {

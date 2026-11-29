@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/conduct_report_failure.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../../core/utils/date_formats.dart';
@@ -29,7 +30,7 @@ enum IncidentDetailState { loading, loaded, notFound, error }
 /// sola cuando cambia su estado.
 class IncidentDetailViewModel extends ChangeNotifier {
   IncidentDetailViewModel({
-    required String incidentId,
+    required this.incidentId,
     AuthSession? session,
     IncidentRepository? incidents,
     HousingRepository? housings,
@@ -40,22 +41,37 @@ class IncidentDetailViewModel extends ChangeNotifier {
        _housings = housings ?? HousingRepositoryImpl(),
        _technicians = technicians ?? TechnicianRepositoryImpl(),
        _conductReportsOverride = conductReports {
-    // Solo se reciben los datos si la incidencia es del departamento del
-    // residente en sesión.
+    _listen();
+  }
+
+  final AuthSession _session;
+  /// Incidencia que se consulta.
+  final String incidentId;
+
+  // Solo se reciben los datos si la incidencia es del departamento del
+  // residente en sesión.
+  void _listen() {
+    _subscription?.cancel();
     _subscription = WatchResidentIncident(_incidents)(
       resident: _session.currentUser,
       id: incidentId,
     ).listen(_onIncident, onError: _onError);
   }
 
-  final AuthSession _session;
+  /// Vuelve a consultar la incidencia, sin dejar de mostrar lo que ya se
+  /// tiene. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    final changed = nextChange(this);
+    _listen();
+    return changed;
+  }
 
   static const _noData = 'Sin registrar';
 
   final IncidentRepository _incidents;
   final HousingRepository _housings;
   final TechnicianRepository _technicians;
-  late final StreamSubscription<Incident?> _subscription;
+  StreamSubscription<Incident?>? _subscription;
   bool _disposed = false;
 
   IncidentDetailState _state = IncidentDetailState.loading;
@@ -319,7 +335,7 @@ class IncidentDetailViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _subscription.cancel();
+    _subscription?.cancel();
     _reportSubscription?.cancel();
     super.dispose();
   }

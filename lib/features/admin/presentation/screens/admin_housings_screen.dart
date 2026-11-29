@@ -193,141 +193,145 @@ class _AdminHousingsScreenState extends State<AdminHousingsScreen> {
           onPressed: _showHousingForm,
         ),
       ],
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          if (_viewModel.isLoading && _viewModel.housings.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (_viewModel.housings.isEmpty) {
-            return Center(
-              child: Text(
-                _viewModel.errorMessage ?? 'No hay residencias registradas',
-              ),
-            );
-          }
-          final isMobile = MediaQuery.sizeOf(context).width < 600;
-          if (isMobile) {
-            return ListView.separated(
-              padding: const EdgeInsets.all(12),
-              itemCount: _viewModel.housings.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final h = _viewModel.housings[index];
-                return Card(
-                  child: ListTile(
-                    title: Text(h.label),
-                    subtitle: Text(
-                      '${h.type.displayName} · '
-                      '${h.active ? "Activa" : "Inactiva"} · ${_occupancy(h)}',
-                    ),
-                    trailing: PopupMenuButton<String>(
-                      onSelected: (value) => _onOptionSelected(value, h),
-                      itemBuilder: (context) => [
-                        const PopupMenuItem(
-                          value: 'view',
-                          child: Text('Ver detalles'),
-                        ),
-                        const PopupMenuItem(
-                          value: 'edit',
-                          child: Text('Editar'),
-                        ),
-                        PopupMenuItem(
-                          value: 'toggle',
-                          child: Text(h.active ? 'Inactivar' : 'Activar'),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            );
-          }
-          // En la web, la tabla ocupa todo el ancho dentro de una tarjeta y se
-          // desplaza si las columnas no caben.
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1200),
-                child: Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth: constraints.maxWidth,
-                        ),
-                        child: DataTable(
-                          headingRowColor: WidgetStateProperty.all(
-                            AppColors.surfaceAlt,
+      body: RefreshIndicator(
+        onRefresh: _viewModel.load,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            if (_viewModel.isLoading && _viewModel.housings.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (_viewModel.housings.isEmpty) {
+              return Center(
+                child: Text(
+                  _viewModel.errorMessage ?? 'No hay residencias registradas',
+                ),
+              );
+            }
+            final isMobile = MediaQuery.sizeOf(context).width < 600;
+            if (isMobile) {
+              return ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(12),
+                itemCount: _viewModel.housings.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final h = _viewModel.housings[index];
+                  return Card(
+                    child: ListTile(
+                      title: Text(h.label),
+                      subtitle: Text(
+                        '${h.type.displayName} · '
+                        '${h.active ? "Activa" : "Inactiva"} · ${_occupancy(h)}',
+                      ),
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (value) => _onOptionSelected(value, h),
+                        itemBuilder: (context) => [
+                          const PopupMenuItem(
+                            value: 'view',
+                            child: Text('Ver detalles'),
                           ),
-                          columns: const [
-                            DataColumn(label: Text('Tipo')),
-                            DataColumn(label: Text('Edificio / Sección')),
-                            DataColumn(label: Text('Número')),
-                            DataColumn(label: Text('Estado')),
-                            DataColumn(label: Text('Ocupación')),
-                            DataColumn(label: Text('Opciones')),
-                          ],
-                          rows: _viewModel.housings.map((h) {
-                            return DataRow(
-                              cells: [
-                                DataCell(Text(h.type.displayName)),
-                                DataCell(Text(h.building ?? '—')),
-                                DataCell(Text(h.number)),
-                                DataCell(
-                                  Text(h.active ? 'Activa' : 'Inactiva'),
-                                ),
-                                DataCell(Text(_occupancy(h))),
-                                DataCell(
-                                  Row(
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.visibility_outlined,
-                                        ),
-                                        tooltip: 'Ver',
-                                        onPressed: () => _viewHousing(h),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.edit_outlined),
-                                        tooltip: 'Editar',
-                                        onPressed: () =>
-                                            _showHousingForm(housing: h),
-                                      ),
-                                      if (h.active)
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.block_outlined,
-                                          ),
-                                          tooltip: 'Inactivar',
-                                          onPressed: () => _toggleActive(h),
-                                        )
-                                      else
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.check_circle_outline,
-                                          ),
-                                          tooltip: 'Activar',
-                                          onPressed: () => _toggleActive(h),
-                                        ),
-                                    ],
+                          const PopupMenuItem(
+                            value: 'edit',
+                            child: Text('Editar'),
+                          ),
+                          PopupMenuItem(
+                            value: 'toggle',
+                            child: Text(h.active ? 'Inactivar' : 'Activar'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            }
+            // En la web, la tabla ocupa todo el ancho dentro de una tarjeta y se
+            // desplaza si las columnas no caben.
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: constraints.maxWidth,
+                          ),
+                          child: DataTable(
+                            headingRowColor: WidgetStateProperty.all(
+                              AppColors.surfaceAlt,
+                            ),
+                            columns: const [
+                              DataColumn(label: Text('Tipo')),
+                              DataColumn(label: Text('Edificio / Sección')),
+                              DataColumn(label: Text('Número')),
+                              DataColumn(label: Text('Estado')),
+                              DataColumn(label: Text('Ocupación')),
+                              DataColumn(label: Text('Opciones')),
+                            ],
+                            rows: _viewModel.housings.map((h) {
+                              return DataRow(
+                                cells: [
+                                  DataCell(Text(h.type.displayName)),
+                                  DataCell(Text(h.building ?? '—')),
+                                  DataCell(Text(h.number)),
+                                  DataCell(
+                                    Text(h.active ? 'Activa' : 'Inactiva'),
                                   ),
-                                ),
-                              ],
-                            );
-                          }).toList(),
+                                  DataCell(Text(_occupancy(h))),
+                                  DataCell(
+                                    Row(
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.visibility_outlined,
+                                          ),
+                                          tooltip: 'Ver',
+                                          onPressed: () => _viewHousing(h),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.edit_outlined),
+                                          tooltip: 'Editar',
+                                          onPressed: () =>
+                                              _showHousingForm(housing: h),
+                                        ),
+                                        if (h.active)
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.block_outlined,
+                                            ),
+                                            tooltip: 'Inactivar',
+                                            onPressed: () => _toggleActive(h),
+                                          )
+                                        else
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.check_circle_outline,
+                                            ),
+                                            tooltip: 'Activar',
+                                            onPressed: () => _toggleActive(h),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }).toList(),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

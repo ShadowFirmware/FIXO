@@ -158,7 +158,11 @@ class ConductReviewRemoteDataSource {
         now: now,
       );
 
-      final reason = reportData?['motivo'] as String? ?? '';
+      // En el aviso va el nombre del motivo ("Falta de cooperación"), no el
+      // valor que se guarda en Firestore ("falta_cooperacion").
+      final reason = ConductSanctionPlan.reasonLabel(
+        reportData?['motivo'] as String?,
+      );
       final notices = ConductSanctionPlan.notices(
         userId: sanctionedId,
         reportId: reportId,

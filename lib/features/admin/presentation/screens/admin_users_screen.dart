@@ -155,7 +155,12 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Toolbar(viewModel: _viewModel),
-                Expanded(child: _content(wide)),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _viewModel.load,
+                    child: _content(wide),
+                  ),
+                ),
               ],
             ),
           ),
@@ -198,6 +203,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
 
   Widget _list(List<AppUser> users) {
     return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
       // Deja espacio para el botón flotante.
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
       itemCount: users.length,

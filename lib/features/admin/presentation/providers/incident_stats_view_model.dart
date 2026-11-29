@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../data/repositories/incident_admin_repository_impl.dart';
 import '../../domain/entities/history_incident.dart';
@@ -92,6 +93,21 @@ class IncidentStatsViewModel extends ChangeNotifier {
     _period = period;
     if (_started) _listen();
     _notify();
+  }
+
+  /// Vuelve a consultar el periodo, sin dejar de mostrar las estadísticas
+  /// que ya se tienen. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    if (!_started) {
+      start();
+      return nextChange(this);
+    }
+    _subscription?.cancel();
+    final changed = nextChange(this);
+    _subscription = _repository
+        .watchPeriod(_period.start, _period.end)
+        .listen(_onIncidents, onError: _onError);
+    return changed;
   }
 
   /// Vuelve a escuchar el periodo después de un error.

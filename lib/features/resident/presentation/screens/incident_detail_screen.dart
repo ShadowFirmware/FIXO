@@ -74,8 +74,9 @@ class _IncidentDetailScreenState extends State<IncidentDetailScreen> {
                 : Icons.error_outline_rounded,
             message: _viewModel.errorMessage!,
           ),
-          IncidentDetailState.loaded => _IncidentDetailBody(
-            viewModel: _viewModel,
+          IncidentDetailState.loaded => RefreshIndicator(
+            onRefresh: _viewModel.refresh,
+            child: _IncidentDetailBody(viewModel: _viewModel),
           ),
         },
       ),
@@ -94,6 +95,7 @@ class _IncidentDetailBody extends StatelessWidget {
     final padding = MediaQuery.paddingOf(context);
 
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         20,
         padding.top + 16,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../incidents/domain/entities/incident.dart';
@@ -211,6 +212,16 @@ class AdminIncidentHistoryViewModel extends ChangeNotifier {
     if (_state != AdminHistoryState.loaded) return null;
     if (_incidents.isEmpty) return noIncidentsMessage;
     return results.isEmpty ? noResultsMessage : null;
+  }
+
+  /// Vuelve a consultar el historial, sin dejar de mostrar lo que ya se
+  /// tiene. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    _subscription?.cancel();
+    _subscription = null;
+    final changed = nextChange(this);
+    start();
+    return changed;
   }
 
   void start() {

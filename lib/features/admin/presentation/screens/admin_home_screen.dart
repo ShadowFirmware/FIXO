@@ -50,75 +50,82 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       currentRoute: RouteNames.adminHome,
       title: 'Administrador',
       subtitle: name,
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          if (_viewModel.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (_viewModel.all.isEmpty) {
-            return _Empty(
-              text:
-                  _viewModel.errorMessage ?? 'No hay reportes por el momento',
-            );
-          }
+      body: RefreshIndicator(
+        onRefresh: _viewModel.refresh,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            if (_viewModel.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (_viewModel.all.isEmpty) {
+              return _Empty(
+                text:
+                    _viewModel.errorMessage ?? 'No hay reportes por el momento',
+              );
+            }
 
-          final preview = _viewModel.preview;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Pendientes de asignación',
+            final preview = _viewModel.preview;
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Pendientes de asignación',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${_viewModel.all.length}',
                         style: textTheme.titleMedium?.copyWith(
+                          color: AppColors.primary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ),
-                    Text(
-                      '${_viewModel.all.length}',
-                      style: textTheme.titleMedium?.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_viewModel.isSaving) const LinearProgressIndicator(),
-              for (final p in preview) ...[
-                PendingIncidentCard(
-                  pending: p,
-                  onTap: () =>
-                      showPendingIncidentDetail(context, p, actions: _actions),
-                  onAssign: _viewModel.isSaving
-                      ? null
-                      : () => _actions.assign(p),
-                  onReject: _viewModel.isSaving
-                      ? null
-                      : () => _actions.reject(p),
-                ),
-                const SizedBox(height: 8),
-              ],
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    RouteNames.adminPendingIncidents,
+                    ],
                   ),
-                  icon: const Icon(Icons.arrow_forward_rounded),
-                  label: const Text('Ver más'),
                 ),
-              ),
-            ],
-          );
-        },
+                if (_viewModel.isSaving) const LinearProgressIndicator(),
+                for (final p in preview) ...[
+                  PendingIncidentCard(
+                    pending: p,
+                    onTap: () => showPendingIncidentDetail(
+                      context,
+                      p,
+                      actions: _actions,
+                    ),
+                    onAssign: _viewModel.isSaving
+                        ? null
+                        : () => _actions.assign(p),
+                    onReject: _viewModel.isSaving
+                        ? null
+                        : () => _actions.reject(p),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      RouteNames.adminPendingIncidents,
+                    ),
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                    label: const Text('Ver más'),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

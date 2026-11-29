@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../auth/presentation/providers/auth_session.dart';
 import '../../../incidents/domain/entities/incident.dart';
@@ -23,15 +24,28 @@ class AssignedIncidentsViewModel extends ChangeNotifier {
     AssignedIncidentRepository? repository,
   }) : _session = session ?? AuthSession.instance,
        _repository = repository ?? AssignedIncidentRepositoryImpl() {
-    // Solo se reciben las incidencias del técnico en sesión.
+    _listen();
+  }
+
+  final AuthSession _session;
+  final AssignedIncidentRepository _repository;
+  StreamSubscription<List<AssignedIncident>>? _subscription;
+
+  // Solo se reciben las incidencias del técnico en sesión.
+  void _listen() {
+    _subscription?.cancel();
     _subscription = WatchAssignedIncidents(_repository)(
       technician: _session.currentUser,
     ).listen(_onIncidents, onError: _onError);
   }
 
-  final AuthSession _session;
-  final AssignedIncidentRepository _repository;
-  late final StreamSubscription<List<AssignedIncident>> _subscription;
+  /// Vuelve a consultar las incidencias asignadas, sin dejar de mostrar las
+  /// que ya se tienen. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    final changed = nextChange(this);
+    _listen();
+    return changed;
+  }
   bool _disposed = false;
 
   final _starting = <String>{};
@@ -134,7 +148,7 @@ class AssignedIncidentsViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _subscription.cancel();
+    _subscription?.cancel();
     super.dispose();
   }
 }

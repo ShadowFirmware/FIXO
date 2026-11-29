@@ -61,87 +61,92 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
         title: 'Incidencias asignadas',
         subtitle: AuthSession.instance.currentUser?.name,
       ),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final vm = _viewModel;
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(20, padding.top + 16, 20, 0),
-                sliver: const SliverToBoxAdapter(
-                  child: _Header(
-                    title: 'Tus incidencias por atender',
-                    subtitle: 'Reportes asignados por el administrador.',
-                  ),
-                ),
-              ),
-              // El filtro solo tiene sentido si hay incidencias.
-              if (vm.state == AssignedIncidentsState.loaded &&
-                  vm.incidents.isNotEmpty)
+      body: RefreshIndicator(
+        onRefresh: _viewModel.refresh,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            return CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: AssignedStatusFilter(viewModel: vm),
+                  padding: EdgeInsets.fromLTRB(20, padding.top + 16, 20, 0),
+                  sliver: const SliverToBoxAdapter(
+                    child: _Header(
+                      title: 'Tus incidencias por atender',
+                      subtitle: 'Reportes asignados por el administrador.',
+                    ),
                   ),
                 ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(20, 16, 20, padding.bottom + 24),
-                sliver: switch (vm.state) {
-                  AssignedIncidentsState.loading => const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  AssignedIncidentsState.error => SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: HistoryMessage(
-                      icon: Icons.error_outline_rounded,
-                      message: vm.errorMessage!,
+                // El filtro solo tiene sentido si hay incidencias.
+                if (vm.state == AssignedIncidentsState.loaded &&
+                    vm.incidents.isNotEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: AssignedStatusFilter(viewModel: vm),
                     ),
                   ),
-                  AssignedIncidentsState.loaded when vm.emptyMessage != null =>
-                    SliverFillRemaining(
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, padding.bottom + 24),
+                  sliver: switch (vm.state) {
+                    AssignedIncidentsState.loading => const SliverFillRemaining(
                       hasScrollBody: false,
-                      child: vm.incidents.isEmpty
-                          ? HistoryMessage(
-                              icon: Icons.assignment_turned_in_outlined,
-                              message: vm.emptyMessage!,
-                            )
-                          : HistoryMessage(
-                              icon: Icons.filter_alt_off_outlined,
-                              message: vm.emptyMessage!,
-                              action: OutlinedButton(
-                                key: const Key('assigned.showAll'),
-                                onPressed: () => vm.setStatusFilter(null),
-                                child: const Text('Ver todas'),
-                              ),
-                            ),
+                      child: Center(child: CircularProgressIndicator()),
                     ),
-                  AssignedIncidentsState.loaded => SliverList.separated(
-                    itemCount: vm.results.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final item = vm.results[index];
-                      return AssignedIncidentCard(
-                        key: ValueKey(item.id),
-                        item: item,
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          RouteNames.technicianIncidentDetail,
-                          arguments: item,
-                        ),
-                        starting: vm.isStarting(item),
-                        onStartAttention: vm.canStartAttention(item)
-                            ? () => _startAttention(item)
-                            : null,
-                      );
-                    },
-                  ),
-                },
-              ),
-            ],
-          );
-        },
+                    AssignedIncidentsState.error => SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: HistoryMessage(
+                        icon: Icons.error_outline_rounded,
+                        message: vm.errorMessage!,
+                      ),
+                    ),
+                    AssignedIncidentsState.loaded
+                        when vm.emptyMessage != null =>
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: vm.incidents.isEmpty
+                            ? HistoryMessage(
+                                icon: Icons.assignment_turned_in_outlined,
+                                message: vm.emptyMessage!,
+                              )
+                            : HistoryMessage(
+                                icon: Icons.filter_alt_off_outlined,
+                                message: vm.emptyMessage!,
+                                action: OutlinedButton(
+                                  key: const Key('assigned.showAll'),
+                                  onPressed: () => vm.setStatusFilter(null),
+                                  child: const Text('Ver todas'),
+                                ),
+                              ),
+                      ),
+                    AssignedIncidentsState.loaded => SliverList.separated(
+                      itemCount: vm.results.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final item = vm.results[index];
+                        return AssignedIncidentCard(
+                          key: ValueKey(item.id),
+                          item: item,
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            RouteNames.technicianIncidentDetail,
+                            arguments: item,
+                          ),
+                          starting: vm.isStarting(item),
+                          onStartAttention: vm.canStartAttention(item)
+                              ? () => _startAttention(item)
+                              : null,
+                        );
+                      },
+                    ),
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

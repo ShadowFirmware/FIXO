@@ -102,3 +102,22 @@ flutter test test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart test
 | PM-09 | Aprobada | 09/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-10 | Aprobada | 09/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-11 | Aprobada | 09/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## Cambios posteriores — 29/11/2026: deslizar para recargar
+
+En el teléfono, las pantallas con datos se recargan al deslizar hacia abajo: administrador (inicio, pendientes, historial, estadísticas, usuarios, residencias y reportes de conducta), residente (historial y detalle de la incidencia), técnico (inicio, historial y detalle) y los avisos de los tres roles. Se vuelve a consultar sin ocultar lo que ya se muestra, y el indicador gira hasta que llegan los datos o el error. Casi todas ya se actualizan solas en tiempo real, así que recargar sirve sobre todo después de un error o de estar sin conexión. Las tablas de la web no cambian, porque se usan con mouse.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-763 | Esperar el siguiente cambio | La recarga termina al llegar los datos, o al pasar el tiempo límite si no llegan |
+| PU-764 | Recargar el historial del residente | Se vuelve a consultar y lo anterior sigue a la vista hasta que llega lo nuevo |
+| PU-765 | Recargar las incidencias del técnico | Se vuelve a consultar y se muestran las que llegan |
+| PU-766 | Deslizar hacia abajo en Avisos | Se vuelve a consultar, los avisos siguen visibles y aparecen los nuevos |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-12 | Recargar | En el teléfono, en una pantalla con datos de cada rol, deslizar hacia abajo desde arriba; repetirlo sin conexión y luego con conexión | Aparece el indicador, los datos siguen visibles y se actualizan; sin conexión se muestra el error y al volver la conexión la recarga lo corrige |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-12 | Pendiente | | | |

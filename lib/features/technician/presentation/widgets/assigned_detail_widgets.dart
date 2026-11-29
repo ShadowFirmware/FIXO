@@ -39,6 +39,7 @@ class AssignedDetailLayout extends StatelessWidget {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= twoColumnsWidth;
         return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             20,
             padding.top + 16,

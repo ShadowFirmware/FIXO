@@ -129,6 +129,12 @@ abstract final class ConductSanctionPlan {
     };
   }
 
+  /// Nombre del motivo guardado como [value] para mostrarlo en el aviso,
+  /// por ejemplo "Falta de cooperación" para `falta_cooperacion`. Si el
+  /// valor no es un motivo del catálogo se deja tal cual.
+  static String reasonLabel(String? value) =>
+      ConductReason.fromValue(value)?.label ?? value?.trim() ?? '';
+
   /// Aviso a [adminId] de que el técnico [technicianId] tiene una suspensión
   /// de [suspensionDays] días pendiente porque aún tiene incidencias activas:
   /// ya no recibe asignaciones y hay que reasignarlas desde el historial

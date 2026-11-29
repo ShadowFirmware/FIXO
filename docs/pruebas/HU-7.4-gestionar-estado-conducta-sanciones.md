@@ -106,6 +106,7 @@ flutter test test/unitarias/admin/hu_7_4_gestionar_conducta_sanciones_test.dart
 | PU-759 | Aviso de técnico con incidencias activas | Dice el técnico y los días de suspensión pendientes, pide reasignar desde el historial y lleva al historial |
 | PU-760 | Reasignar desde el historial | Solo las Asignadas o En proceso; no se ofrece el técnico actual; se guarda y los errores tienen su mensaje |
 | PU-761 | Pantalla de reasignación | "Reasignar técnico" solo en incidencias activas; los recomendados van primero; sin elegir no se reasigna; al reasignar se confirma |
+| PU-762 | Motivo en el aviso de un reporte validado | El aviso dice el nombre del motivo ("Motivo: Falta de cooperación"), no el valor guardado ("falta_cooperacion"); un texto que no es del catálogo se deja tal cual |
 
 ## 8. Casos de prueba manuales
 

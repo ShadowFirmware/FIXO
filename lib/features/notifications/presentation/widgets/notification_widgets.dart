@@ -274,20 +274,24 @@ class NotificationsList extends StatelessWidget {
             );
           case NotificationsState.ready:
             final notifications = vm.notifications;
-            return ListView.separated(
-              key: const Key('notifications.list'),
-              padding: padding,
-              itemCount: notifications.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final notification = notifications[index];
-                return NotificationTile(
-                  key: ValueKey(notification.id),
-                  notification: notification,
-                  dateLabel: vm.dateLabel(notification),
-                  onTap: onOpen == null ? null : () => onOpen!(notification),
-                );
-              },
+            return RefreshIndicator(
+              onRefresh: vm.refresh,
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                key: const Key('notifications.list'),
+                padding: padding,
+                itemCount: notifications.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final notification = notifications[index];
+                  return NotificationTile(
+                    key: ValueKey(notification.id),
+                    notification: notification,
+                    dateLabel: vm.dateLabel(notification),
+                    onTap: onOpen == null ? null : () => onOpen!(notification),
+                  );
+                },
+              ),
             );
         }
       },
