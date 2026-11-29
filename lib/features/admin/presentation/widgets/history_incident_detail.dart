@@ -6,15 +6,22 @@ import '../../../incidents/domain/entities/incident.dart';
 import '../../../incidents/presentation/widgets/evidence_gallery.dart';
 import '../../../incidents/presentation/widgets/incident_status_view.dart';
 import '../../domain/entities/history_incident.dart';
+import '../providers/admin_incident_history_view_model.dart';
 import 'history_incident_widgets.dart';
+import 'reassign_incident_dialog.dart';
 
-/// Detalle completo de una incidencia del historial (HU-4.11).
+/// Detalle completo de una incidencia del historial (HU-4.11). Si se indica
+/// [viewModel] y la incidencia está Asignada o En proceso, ofrece
+/// reasignarla a otro técnico (HU-7.4).
 Future<void> showHistoryIncidentDetail(
   BuildContext context,
-  HistoryIncident record,
-) {
+  HistoryIncident record, {
+  AdminIncidentHistoryViewModel? viewModel,
+}) async {
   final incident = record.incident;
-  return showAdaptiveForm<void>(
+  final reassignable =
+      viewModel != null && AdminIncidentHistoryViewModel.canReassign(record);
+  final reassign = await showAdaptiveForm<bool>(
     context: context,
     title: '${incident.reportNumber} · ${incident.title}',
     maxWidth: 560,
@@ -41,13 +48,37 @@ Future<void> showHistoryIncidentDetail(
           emptyText: afterEvidenceEmptyText(incident.status),
         ),
       ],
-      footer: OutlinedButton(
-        key: const Key('historyDetail.close'),
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cerrar'),
-      ),
+      footer: reassignable
+          ? Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    key: const Key('historyDetail.close'),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cerrar'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const Key('historyDetail.reassign'),
+                    onPressed: () => Navigator.pop(context, true),
+                    icon: const Icon(Icons.swap_horiz_rounded),
+                    label: const Text('Reasignar técnico'),
+                  ),
+                ),
+              ],
+            )
+          : OutlinedButton(
+              key: const Key('historyDetail.close'),
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cerrar'),
+            ),
     ),
   );
+  if (reassign == true && viewModel != null && context.mounted) {
+    await reassignIncident(context, viewModel, record);
+  }
 }
 
 /// Datos del detalle como pares (etiqueta, valor). Solo aparecen la hora

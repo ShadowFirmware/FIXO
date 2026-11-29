@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/utils/date_formats.dart';
+import '../../domain/entities/technician_specialty.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/providers/auth_session.dart';
 
@@ -25,7 +26,8 @@ class TechnicianProfileViewModel extends ChangeNotifier {
   String get name => _valueOrEmpty(_user?.name);
   String get email => _valueOrEmpty(_user?.email);
   String get phone => _valueOrEmpty(_user?.phone);
-  String get specialty => _valueOrEmpty(_user?.specialty);
+  String get specialty =>
+      _valueOrEmpty(TechnicianSpecialty.display(_user?.specialty));
 
   /// Iniciales para el avatar (máximo dos letras).
   String get initials {

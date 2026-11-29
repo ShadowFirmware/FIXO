@@ -60,6 +60,10 @@ class IncidentFailure implements Exception {
     'La incidencia ya no está pendiente. Es posible que otro administrador '
     'la haya atendido.',
   );
+  static const notReassignable = IncidentFailure(
+    'La incidencia ya no está Asignada ni En proceso, así que no se puede '
+    'reasignar.',
+  );
   static const alreadyRejected = IncidentFailure(
     'La incidencia fue rechazada y ya no se puede asignar.',
   );

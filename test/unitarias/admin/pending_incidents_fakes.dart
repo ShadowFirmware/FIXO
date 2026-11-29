@@ -87,6 +87,18 @@ class FakeIncidentAdminRepository implements IncidentAdminRepository {
     assigned[incidentId] = technicianId;
   }
 
+  /// Incidencia → técnico al que se reasignó (HU-7.4).
+  final reassigned = <String, String>{};
+
+  @override
+  Future<void> reassign({
+    required String incidentId,
+    required String technicianId,
+  }) async {
+    if (actionError != null) throw actionError!;
+    reassigned[incidentId] = technicianId;
+  }
+
   @override
   Future<void> reject({
     required String incidentId,
@@ -155,11 +167,15 @@ class FakeIncidentAdminRemoteDataSource
     lastComment = comment;
   }
 
+  /// Incidencia → técnico nuevo que se envió a Firestore (HU-7.4).
+  final reassigned = <String, String>{};
+
   @override
   Future<void> reassign({
     required String incidentId,
     required String newTechnicianId,
   }) async {
     if (actionError != null) throw actionError!;
+    reassigned[incidentId] = newTechnicianId;
   }
 }

@@ -115,7 +115,8 @@ void main() {
     expect(vm.showTechnician, isTrue);
     expect(vm.technicianName, 'Juan Pérez Ramírez');
     expect(vm.technicianPhone, '7774445566');
-    expect(vm.technicianSpecialty, 'Electricidad');
+    // "electricidad" (texto libre) se muestra con el nombre del catálogo.
+    expect(vm.technicianSpecialty, 'Luz');
     expect(vm.estimatedArrival, '21 de octubre de 2026, 4:00 p. m.');
   });
 

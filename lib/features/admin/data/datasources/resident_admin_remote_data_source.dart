@@ -6,6 +6,7 @@ import '../../../../core/constants/firestore_collections.dart';
 import '../../../../firebase_options.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../../../housing/data/models/housing_model.dart';
+import '../models/account_activation_plan.dart';
 import '../models/email_change_plan.dart';
 
 /// Acceso a Firebase Authentication y Firestore para la gestión de residentes
@@ -14,8 +15,8 @@ class ResidentAdminRemoteDataSource {
   ResidentAdminRemoteDataSource({
     FirebaseFirestore? firestore,
     FirebaseAuth? secondaryAuth,
-  })  : _firestoreOverride = firestore,
-        _secondaryAuthOverride = secondaryAuth;
+  }) : _firestoreOverride = firestore,
+       _secondaryAuthOverride = secondaryAuth;
 
   final FirebaseFirestore? _firestoreOverride;
   final FirebaseAuth? _secondaryAuthOverride;
@@ -161,9 +162,20 @@ class ResidentAdminRemoteDataSource {
     });
   }
 
-  Future<void> activateUser(String uid) async {
-    await _firestore.collection(FirestoreCollections.users).doc(uid).update({
-      'estadoCuenta': 'activa',
+  /// Vuelve a habilitar al residente [uid] y, si su cuenta estaba
+  /// deshabilitada, le avisa en la misma transacción (HU-7.4).
+  Future<void> activateUser(String uid) {
+    final ref = _firestore.collection(FirestoreCollections.users).doc(uid);
+    return _firestore.runTransaction((transaction) async {
+      final user = (await transaction.get(ref)).data();
+      final notice = AccountActivationPlan.notice(uid: uid, user: user);
+      transaction.update(ref, AccountActivationPlan.update(technician: false));
+      if (notice != null) {
+        transaction.set(
+          _firestore.collection(FirestoreCollections.notifications).doc(),
+          notice,
+        );
+      }
     });
   }
 }

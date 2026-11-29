@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/adaptive_form.dart';
 import '../../domain/entities/app_notification.dart';
 import '../providers/notifications_view_model.dart';
 
@@ -37,6 +38,10 @@ import '../providers/notifications_view_model.dart';
     AppColors.success,
   ),
   NotificationType.accountDisabled => (Icons.block_rounded, AppColors.error),
+  NotificationType.technicianActiveIncidents => (
+    Icons.swap_horiz_rounded,
+    AppColors.orange,
+  ),
   null => (Icons.notifications_none_rounded, AppColors.primary),
 };
 
@@ -290,20 +295,151 @@ class NotificationsList extends StatelessWidget {
   }
 }
 
-/// Marca [notification] como leído y abre la pantalla a la que lleva, si
-/// lleva a una.
+/// Abre [notification] en una ventana con su detalle y lo marca como leído.
+/// Si lleva a otra pantalla, la ventana tiene el botón para ir; si no (por
+/// ejemplo, los avisos de la cuenta), solo se cierra.
+///
+/// En el teléfono es una hoja que sube desde abajo y en pantallas anchas
+/// una ventana centrada. Las notificaciones del teléfono no pasan por aquí:
+/// al tocarlas se abre directamente la pantalla (`NotificationAlerts`).
 Future<void> openNotification(
   BuildContext context,
   NotificationsViewModel viewModel,
   AppNotification notification,
 ) async {
   final destination = viewModel.destinationFor(notification);
-  if (destination case (final route, final arguments)) {
-    Navigator.pushNamed(context, route, arguments: arguments);
+  final dateLabel = viewModel.dateLabel(notification);
+  // Se marca como leído mientras se lee.
+  final marking = viewModel.open(notification);
+
+  Widget detail(BuildContext context) => NotificationDetail(
+    notification: notification,
+    dateLabel: dateLabel,
+    destinationLabel: destination == null
+        ? null
+        : NotificationsViewModel.destinationLabel(destination.$1),
+  );
+  final go = isWideLayout(context)
+      ? await showDialog<bool>(
+          context: context,
+          builder: (context) => Dialog(
+            insetPadding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: detail(context),
+            ),
+          ),
+        )
+      : await showModalBottomSheet<bool>(
+          context: context,
+          showDragHandle: true,
+          isScrollControlled: true,
+          builder: (context) => SafeArea(child: detail(context)),
+        );
+
+  if (!context.mounted) return;
+  if (go == true) {
+    if (destination case (final route, final arguments)) {
+      Navigator.pushNamed(context, route, arguments: arguments);
+    }
   }
-  final error = await viewModel.open(notification);
+  final error = await marking;
   if (error != null && context.mounted) {
     showNotificationsMessage(context, error);
+  }
+}
+
+/// Detalle de un aviso: tipo, título, mensaje completo y cuándo llegó, con
+/// el botón para ir a la pantalla a la que lleva. Se cierra con `true` si se
+/// pulsa ese botón.
+class NotificationDetail extends StatelessWidget {
+  const NotificationDetail({
+    super.key,
+    required this.notification,
+    required this.dateLabel,
+    this.destinationLabel,
+  });
+
+  final AppNotification notification;
+  final String dateLabel;
+
+  /// Texto del botón, por ejemplo "Ver incidencia", o `null` si el aviso no
+  /// lleva a otra pantalla.
+  final String? destinationLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final (icon, color) = notificationStyle(notification.type);
+
+    return SingleChildScrollView(
+      key: const Key('notification.detail'),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: color, size: 26),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      notification.title,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      dateLabel,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            notification.message,
+            style: textTheme.bodyLarge?.copyWith(color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 24),
+          if (destinationLabel case final label?) ...[
+            FilledButton.icon(
+              key: const Key('notification.go'),
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              icon: const Icon(Icons.arrow_forward_rounded),
+              label: Text(label),
+            ),
+            const SizedBox(height: 8),
+          ],
+          TextButton(
+            key: const Key('notification.close'),
+            onPressed: () => Navigator.pop(context, false),
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
   }
 }
 

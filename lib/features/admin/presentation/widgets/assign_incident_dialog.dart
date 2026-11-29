@@ -5,7 +5,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/adaptive_form.dart';
 import '../../../../shared/widgets/form_error_banner.dart';
 import '../../../auth/domain/entities/app_user.dart';
+import '../../../incidents/domain/entities/incident.dart';
 import '../../../incidents/presentation/widgets/incident_type_style.dart';
+import '../../../technician/domain/entities/technician_specialty.dart';
 import '../../domain/entities/pending_incident.dart';
 import '../providers/pending_incidents_view_model.dart';
 import 'estimated_time_field.dart';
@@ -49,6 +51,19 @@ class AssignIncidentDialog extends StatefulWidget {
 
   final PendingIncident pending;
   final Future<List<AppUser>> Function() loadTechnicians;
+
+  /// Primero los técnicos cuya especialidad atiende incidencias del tipo
+  /// [type], y después los demás, cada grupo en el orden en que llegó. No se
+  /// oculta a ninguno: la HU-4.9 pide mostrar a todos los Disponibles.
+  static List<AppUser> recommendedFirst(
+    List<AppUser> technicians,
+    IncidentType type,
+  ) => [
+    for (final t in technicians)
+      if (TechnicianSpecialty.covers(t.specialty, type)) t,
+    for (final t in technicians)
+      if (!TechnicianSpecialty.covers(t.specialty, type)) t,
+  ];
 
   @override
   State<AssignIncidentDialog> createState() => _AssignIncidentDialogState();
@@ -136,8 +151,10 @@ class _AssignIncidentDialogState extends State<AssignIncidentDialog> {
             if (list.isEmpty) {
               return const Text('No hay técnicos disponibles en este momento.');
             }
-            return _TechnicianList(
-              technicians: list,
+            final type = widget.pending.incident.type;
+            return TechnicianPicker(
+              technicians: AssignIncidentDialog.recommendedFirst(list, type),
+              incidentType: type,
               selectedId: _technicianId,
               onSelected: (id) => setState(() {
                 _technicianId = id;
@@ -231,15 +248,20 @@ class PendingIncidentSummary extends StatelessWidget {
   }
 }
 
-/// Técnicos disponibles como tarjetas seleccionables.
-class _TechnicianList extends StatelessWidget {
-  const _TechnicianList({
+/// Técnicos disponibles como tarjetas seleccionables, con los recomendados
+/// para [incidentType] primero. Se usa al asignar (HU-4.9) y al reasignar
+/// (HU-7.4).
+class TechnicianPicker extends StatelessWidget {
+  const TechnicianPicker({
+    super.key,
     required this.technicians,
+    required this.incidentType,
     required this.selectedId,
     required this.onSelected,
   });
 
   final List<AppUser> technicians;
+  final IncidentType incidentType;
   final String? selectedId;
   final ValueChanged<String> onSelected;
 
@@ -255,6 +277,10 @@ class _TechnicianList extends StatelessWidget {
           final technician = technicians[index];
           return _TechnicianTile(
             technician: technician,
+            recommended: TechnicianSpecialty.covers(
+              technician.specialty,
+              incidentType,
+            ),
             selected: technician.uid == selectedId,
             onTap: () => onSelected(technician.uid),
           );
@@ -267,22 +293,23 @@ class _TechnicianList extends StatelessWidget {
 class _TechnicianTile extends StatelessWidget {
   const _TechnicianTile({
     required this.technician,
+    required this.recommended,
     required this.selected,
     required this.onTap,
   });
 
   final AppUser technician;
+
+  /// Su especialidad atiende el tipo de la incidencia.
+  final bool recommended;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final specialty = technician.specialty?.trim() ?? '';
     final details = [
-      specialty.isEmpty
-          ? 'Sin especialidad'
-          : specialty[0].toUpperCase() + specialty.substring(1),
+      TechnicianSpecialty.display(technician.specialty) ?? 'Sin especialidad',
       if (technician.phone.trim().isNotEmpty) technician.phone.trim(),
     ].join(' · ');
 
@@ -319,11 +346,37 @@ class _TechnicianTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      technician.name,
-                      style: textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          technician.name,
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (recommended)
+                          Container(
+                            key: Key('assign.recommended.${technician.uid}'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.success.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'Recomendado',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: AppColors.success,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     Text(
                       details,

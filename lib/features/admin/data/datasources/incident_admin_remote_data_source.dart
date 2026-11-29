@@ -383,6 +383,11 @@ class IncidentAdminRemoteDataSource {
               ),
             );
           }
+        } else if (oldTechDoc.data()?['estadoCuenta'] ==
+            AccountStatus.active.value) {
+          // Sin sanción pendiente, vuelve a estar Disponible: se le marcó
+          // como No disponible al asignarle la incidencia (HU-4.9).
+          transaction.update(oldTechDoc.reference, {'disponible': true});
         }
       }
     });

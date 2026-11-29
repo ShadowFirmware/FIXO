@@ -122,3 +122,19 @@ flutter test test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart
 | PM-11 | Aprobada | 01/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-12 | Aprobada | 01/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-13 | Aprobada | 01/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## 10. Cambios posteriores — 28/11/2026: especialidades del catálogo
+
+Al editar a un técnico, sus especialidades se eligen del catálogo (Luz, Agua, Estructura y Otros) y puede tener varias. Las que tenía como texto libre aparecen ya elegidas si se reconocen ("Electricidad" → Luz). Ver el detalle en el plan de la HU 4.4.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-596 | Editar a un técnico con "Electricidad", cambiar la especialidad y cancelar | Luz aparece elegida; al cambiarla y cancelar se pide confirmar y no se guarda |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-14 | Técnico con especialidad anterior | Editar un técnico registrado antes del catálogo (por ejemplo, con "Plomero"), elegir también Luz y guardar | Agua aparece elegida al abrir; al guardar, `especialidad` queda "Luz, Agua" |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-14 | Pendiente | | | |

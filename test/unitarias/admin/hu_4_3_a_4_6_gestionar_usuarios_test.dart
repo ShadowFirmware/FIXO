@@ -1,9 +1,12 @@
 import 'package:fixo/core/theme/app_theme.dart';
+import 'package:fixo/core/utils/validators.dart';
 import 'package:fixo/features/admin/presentation/providers/admin_users_view_model.dart';
 import 'package:fixo/features/admin/presentation/providers/resident_admin_view_model.dart';
 import 'package:fixo/features/admin/presentation/providers/technician_admin_view_model.dart';
 import 'package:fixo/features/admin/presentation/screens/admin_users_screen.dart';
 import 'package:fixo/features/auth/domain/entities/app_user.dart';
+import 'package:fixo/features/incidents/domain/entities/incident.dart';
+import 'package:fixo/features/technician/domain/entities/technician_specialty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +16,7 @@ import 'admin_users_fakes.dart';
 /// Sección Usuarios del administrador: residentes (HU-4.3) y técnicos
 /// (HU-4.4) juntos, con su edición (HU-4.5) y baja (HU-4.6).
 void main() {
+  _specialtyCatalog();
   late FakeResidentAdminRepository residents;
   late FakeTechnicianAdminRepository technicians;
 
@@ -226,7 +230,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('userForm.save')));
       await tester.pumpAndSettle();
-      expect(find.text('Ingresa la especialidad'), findsOneWidget);
+      expect(find.text('Elige al menos una especialidad'), findsOneWidget);
       expect(residents.registered, isEmpty);
       expect(technicians.registered, isEmpty);
     });
@@ -237,6 +241,13 @@ void main() {
       await openForm(tester);
       await tester.tap(find.text('Técnico'));
       await tester.pumpAndSettle();
+      // Las especialidades se eligen del catálogo; puede tener varias.
+      for (final key in ['water', 'electricity']) {
+        final chip = find.byKey(Key('userForm.specialty.$key'));
+        await tester.ensureVisible(chip);
+        await tester.tap(chip);
+        await tester.pump();
+      }
 
       Future<void> fill(String email) async {
         await tester.enterText(
@@ -252,10 +263,6 @@ void main() {
           find.byKey(const Key('userForm.password')),
           'Password123',
         );
-        await tester.enterText(
-          find.byKey(const Key('userForm.specialty')),
-          'Plomería',
-        );
         await tester.tap(find.byKey(const Key('userForm.save')));
         await tester.pumpAndSettle();
       }
@@ -266,6 +273,8 @@ void main() {
 
       await fill('diego@correo.com');
       expect(technicians.registered.single['email'], 'diego@correo.com');
+      // Se guardan con el nombre del catálogo, en su orden.
+      expect(technicians.registered.single['specialty'], 'Luz, Agua');
       expect(find.text('Registrar usuario'), findsNothing);
       expect(find.text('Técnico registrado correctamente.'), findsOneWidget);
       expect(find.text('Diego Luna'), findsOneWidget);
@@ -276,7 +285,8 @@ void main() {
       await pumpScreen(tester, size: const Size(1400, 900));
       expect(find.byType(DataTable), findsOneWidget);
       expect(find.text('Agregar usuario'), findsOneWidget);
-      expect(find.text('Plomería'), findsOneWidget);
+      // "Plomería", capturada como texto libre, se muestra como "Agua".
+      expect(find.text('Agua'), findsOneWidget);
       expect(find.text('Dada de baja'), findsOneWidget);
 
       await openForm(tester);
@@ -338,12 +348,16 @@ void main() {
       await tester.tap(find.text('Editar'));
       await tester.pumpAndSettle();
       expect(find.text('Editar técnico'), findsOneWidget);
-      expect(find.text('Electricidad'), findsOneWidget);
+      // "Electricidad", capturada como texto libre, queda elegida como Luz.
+      FilterChip chip(String key) =>
+          tester.widget<FilterChip>(find.byKey(Key('userForm.specialty.$key')));
+      expect(chip('electricity').selected, isTrue);
+      expect(chip('water').selected, isFalse);
 
-      await tester.enterText(
-        find.byKey(const Key('userForm.specialty')),
-        'Plomería',
-      );
+      final water = find.byKey(const Key('userForm.specialty.water'));
+      await tester.ensureVisible(water);
+      await tester.tap(water);
+      await tester.pump();
       await tester.tap(find.text('Cancelar'));
       await tester.pumpAndSettle();
       expect(
@@ -356,5 +370,71 @@ void main() {
       expect(find.text('Editar técnico'), findsNothing);
       expect(technicians.updated, isEmpty);
     });
+  });
+}
+
+/// Especialidades del catálogo (HU-4.4 y HU-4.5): los mismos tipos que las
+/// incidencias, varias por técnico y sin variantes de escritura.
+void _specialtyCatalog() {
+  test('PU-755 se eligen del catálogo, se guardan con su nombre y se leen '
+      'las que se escribieron antes como texto libre', () {
+    expect(TechnicianSpecialty.values.map((s) => s.label), [
+      'Luz',
+      'Agua',
+      'Estructura',
+      'Otros',
+    ]);
+    // Se guardan en el orden del catálogo, sin repetir.
+    expect(
+      TechnicianSpecialty.format([
+        TechnicianSpecialty.water,
+        TechnicianSpecialty.electricity,
+        TechnicianSpecialty.water,
+      ]),
+      'Luz, Agua',
+    );
+    expect(TechnicianSpecialty.format(const []), '');
+    expect(TechnicianSpecialty.parse('Luz, Agua'), [
+      TechnicianSpecialty.electricity,
+      TechnicianSpecialty.water,
+    ]);
+
+    // Variantes escritas antes del catálogo.
+    for (final text in ['Plomero', 'Plomería', 'plomeria', 'Fontanero']) {
+      expect(TechnicianSpecialty.parse(text), [
+        TechnicianSpecialty.water,
+      ], reason: text);
+    }
+    for (final text in ['Electricista', 'electricidad', 'LUZ']) {
+      expect(TechnicianSpecialty.parse(text), [
+        TechnicianSpecialty.electricity,
+      ], reason: text);
+    }
+    expect(TechnicianSpecialty.parse('Albañil'), [
+      TechnicianSpecialty.structure,
+    ]);
+    expect(TechnicianSpecialty.parse('Mantenimiento general'), [
+      TechnicianSpecialty.other,
+    ]);
+    expect(TechnicianSpecialty.parse('Plomería y electricidad'), [
+      TechnicianSpecialty.electricity,
+      TechnicianSpecialty.water,
+    ]);
+
+    // Al mostrarse: nombre del catálogo, o el texto si no se reconoce.
+    expect(TechnicianSpecialty.display('plomero'), 'Agua');
+    expect(TechnicianSpecialty.display('Jardinería'), 'Jardinería');
+    expect(TechnicianSpecialty.display('  '), isNull);
+    expect(TechnicianSpecialty.display(null), isNull);
+
+    expect(TechnicianSpecialty.covers('Luz, Agua', IncidentType.water), isTrue);
+    expect(TechnicianSpecialty.covers('Luz', IncidentType.water), isFalse);
+
+    // Hay que elegir al menos una.
+    expect(
+      Validators.specialties(const <TechnicianSpecialty>{}),
+      'Elige al menos una especialidad',
+    );
+    expect(Validators.specialties({TechnicianSpecialty.other}), isNull);
   });
 }

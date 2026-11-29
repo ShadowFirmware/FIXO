@@ -143,3 +143,20 @@ flutter test test/unitarias/admin/hu_4_9_asignar_tecnico_test.dart
 | PM-07 | Aprobada | 02/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-08 | Aprobada | 02/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-09 | Aprobada | 02/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## 11. Cambios posteriores — 28/11/2026: técnicos recomendados
+
+Al asignar, los técnicos cuya especialidad corresponde al tipo de la incidencia aparecen primero, con la marca "Recomendado". No se oculta a ningún técnico: se siguen mostrando todos los Disponibles con la cuenta Activa, como pide la HU.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-447 | Formulario de una incidencia de Agua | El técnico con "plomería" se muestra como "Agua", va primero y lleva "Recomendado"; el que no tiene especialidad no |
+| PU-756 | Orden de los técnicos | Primero los de la especialidad de la incidencia, en el orden en que llegaron, y después los demás; si nadie coincide, no cambia el orden |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-10 | Recomendado | Con técnicos de Agua y de Luz disponibles, abrir "Asignar" en una incidencia de Agua | Los de Agua aparecen primero con "Recomendado"; los de Luz siguen en la lista y se pueden asignar |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-10 | Pendiente | | | |

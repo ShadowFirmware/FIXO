@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/adaptive_form.dart';
+import '../../../technician/domain/entities/technician_specialty.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../providers/admin_users_view_model.dart';
 import '../widgets/admin_page.dart';
@@ -263,9 +264,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   String _detailOf(AppUser user) => switch (ManagedRole.of(user)) {
     ManagedRole.resident => _viewModel.housingLabel(user.housingId),
     ManagedRole.technician =>
-      user.specialty?.trim().isNotEmpty ?? false
-          ? user.specialty!
-          : 'Sin especialidad',
+      TechnicianSpecialty.display(user.specialty) ?? 'Sin especialidad',
     null => '',
   };
 

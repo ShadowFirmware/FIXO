@@ -169,6 +169,13 @@ class NotificationsViewModel extends ChangeNotifier {
       return (RouteNames.adminConductReports, reportId);
     }
 
+    // HU-7.4: las incidencias activas de un técnico sancionado se reasignan
+    // desde el historial.
+    if (role == UserRole.admin &&
+        notification.type == NotificationType.technicianActiveIncidents) {
+      return (RouteNames.adminIncidentHistory, null);
+    }
+
     final incidentId = notification.incidentId;
     if (incidentId == null) return null;
     return switch (role) {
@@ -184,6 +191,17 @@ class NotificationsViewModel extends ChangeNotifier {
       null => null,
     };
   }
+
+  /// Texto del botón que lleva a [route] en la ventana del aviso, por ejemplo
+  /// "Ver incidencia".
+  static String destinationLabel(String route) => switch (route) {
+    RouteNames.incidentDetail ||
+    RouteNames.technicianIncidentDetail => 'Ver incidencia',
+    RouteNames.adminPendingIncidents => 'Ir a pendientes',
+    RouteNames.adminIncidentHistory => 'Ver historial',
+    RouteNames.adminConductReports => 'Revisar reporte',
+    _ => 'Abrir',
+  };
 
   /// Cuándo llegó [notification], por ejemplo "Hace 5 min" o
   /// "Ayer, 4:05 p. m.".

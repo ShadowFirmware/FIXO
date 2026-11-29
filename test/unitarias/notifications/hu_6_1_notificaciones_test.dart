@@ -147,8 +147,11 @@ void _notifications() {
           'cuenta_suspendida',
           'cuenta_reactivada',
           'cuenta_deshabilitada',
+          // HU-7.4: técnico sancionado con incidencias por reasignar.
+          'tecnico_incidencias_activas',
         },
       );
+      expect(NotificationType.technicianActiveIncidents.isIncident, isFalse);
       for (final type in NotificationType.values) {
         expect(NotificationType.fromValue(type.value), type);
       }
@@ -707,9 +710,31 @@ void _notifications() {
       expect(find.byKey(const Key('notification.unread')), findsOneWidget);
       expect(find.byKey(const Key('notifications.markAll')), findsOneWidget);
 
+      // Al tocarlo se abre su detalle y se marca como leído, sin salir de
+      // la lista.
       await tester.tap(find.text('Incidencia INC-0001 asignada'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(repository.markedRead, ['n1']);
+      expect(opened, isEmpty);
+      final detail = find.byKey(const Key('notification.detail'));
+      expect(detail, findsOneWidget);
+      expect(
+        find.descendant(of: detail, matching: find.text('Hace 5 min')),
+        findsOneWidget,
+      );
+
+      // "Cerrar" vuelve a la lista sin abrir otra pantalla.
+      await tester.tap(find.byKey(const Key('notification.close')));
+      await tester.pumpAndSettle();
+      expect(detail, findsNothing);
+      expect(opened, isEmpty);
+
+      // "Ver incidencia" lleva a la incidencia del aviso.
+      await tester.tap(find.text('Incidencia INC-0001 asignada'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ver incidencia'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('notification.go')));
+      await tester.pumpAndSettle();
       expect(opened.single.name, RouteNames.incidentDetail);
       expect(opened.single.arguments, 'inc-1');
     });
@@ -774,9 +799,87 @@ void _notifications() {
       expect(find.text('Nueva incidencia INC-0003'), findsOneWidget);
 
       await tester.tap(find.text('Nueva incidencia INC-0003'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(repository.markedRead, ['n1']);
+      expect(find.text('Ir a pendientes'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('notification.go')));
+      await tester.pumpAndSettle();
       expect(opened.last.name, RouteNames.adminPendingIncidents);
+    });
+
+    testWidgets('PU-757 la ventana del aviso: botón según el destino, solo '
+        '"Cerrar" si no lleva a otra pantalla y ventana centrada en la web', (
+      tester,
+    ) async {
+      // Texto del botón según la pantalla a la que lleva.
+      expect(
+        NotificationsViewModel.destinationLabel(RouteNames.incidentDetail),
+        'Ver incidencia',
+      );
+      expect(
+        NotificationsViewModel.destinationLabel(
+          RouteNames.technicianIncidentDetail,
+        ),
+        'Ver incidencia',
+      );
+      expect(
+        NotificationsViewModel.destinationLabel(
+          RouteNames.adminPendingIncidents,
+        ),
+        'Ir a pendientes',
+      );
+      expect(
+        NotificationsViewModel.destinationLabel(
+          RouteNames.adminIncidentHistory,
+        ),
+        'Ver historial',
+      );
+      expect(
+        NotificationsViewModel.destinationLabel(RouteNames.adminConductReports),
+        'Revisar reporte',
+      );
+
+      // Un aviso de la cuenta no lleva a otra pantalla: solo se cierra.
+      final viewModel = viewModelFor(TestUsers.resident());
+      final opened = await pump(
+        tester,
+        NotificationsScreen(viewModel: viewModel),
+      );
+      const message =
+          'Tu cuenta se suspendió por 5 días. Mientras tanto no podrás '
+          'iniciar sesión.';
+      repository.controller.add([
+        notice(
+          'n1',
+          type: NotificationType.accountSuspended,
+          title: 'Cuenta suspendida',
+          message: message,
+          refId: null,
+          date: now,
+        ),
+      ]);
+      await tester.pump();
+      await tester.tap(find.text('Cuenta suspendida'));
+      await tester.pumpAndSettle();
+      final detail = find.byKey(const Key('notification.detail'));
+      expect(
+        find.descendant(of: detail, matching: find.text(message)),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('notification.go')), findsNothing);
+      expect(find.byKey(const Key('notification.close')), findsOneWidget);
+      expect(repository.markedRead, ['n1']);
+      await tester.tap(find.byKey(const Key('notification.close')));
+      await tester.pumpAndSettle();
+      expect(opened, isEmpty);
+
+      // En pantallas anchas se abre como ventana centrada.
+      tester.view.physicalSize = const Size(1200, 900);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cuenta suspendida'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
     });
 
     testWidgets('PU-638 la barra muestra cuántos avisos no se han leído', (

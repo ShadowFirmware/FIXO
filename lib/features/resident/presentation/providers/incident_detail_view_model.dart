@@ -17,6 +17,7 @@ import '../../../incidents/data/repositories/incident_repository_impl.dart';
 import '../../../incidents/domain/entities/incident.dart';
 import '../../../incidents/domain/repositories/incident_repository.dart';
 import '../../../incidents/domain/usecases/watch_resident_incident.dart';
+import '../../../technician/domain/entities/technician_specialty.dart';
 import '../../../technician/data/repositories/technician_repository_impl.dart';
 import '../../../technician/domain/repositories/technician_repository.dart';
 
@@ -107,9 +108,7 @@ class IncidentDetailViewModel extends ChangeNotifier {
   }
 
   String get technicianSpecialty {
-    final specialty = _technician?.specialty?.trim() ?? '';
-    if (specialty.isEmpty) return _noData;
-    return specialty[0].toUpperCase() + specialty.substring(1);
+    return TechnicianSpecialty.display(_technician?.specialty) ?? _noData;
   }
 
   /// Hora estimada de llegada, solo si existe y el técnico se muestra.

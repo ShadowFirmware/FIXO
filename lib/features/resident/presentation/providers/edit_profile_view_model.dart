@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/errors/profile_failure.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../technician/domain/entities/technician_specialty.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/providers/auth_session.dart';
 import '../../../housing/data/repositories/housing_repository_impl.dart';
@@ -43,8 +44,7 @@ class EditProfileViewModel extends ChangeNotifier {
   /// Especialidad del técnico. Es de solo lectura: solo un administrador
   /// puede cambiarla.
   String get specialty {
-    final specialty = _user?.specialty?.trim() ?? '';
-    return specialty.isEmpty ? 'Sin registrar' : specialty;
+    return TechnicianSpecialty.display(_user?.specialty) ?? 'Sin registrar';
   }
 
   /// Nombre de la vivienda asignada. Es de solo lectura: solo un
@@ -94,7 +94,8 @@ class EditProfileViewModel extends ChangeNotifier {
     _name = name;
     if (email != null) _email = email;
     _phone = phone;
-    final hasChanges = _normalizedName != initialName ||
+    final hasChanges =
+        _normalizedName != initialName ||
         _email.trim().toLowerCase() != initialEmail.toLowerCase() ||
         _phone.trim() != initialPhone;
     if (hasChanges == _hasChanges) return;
@@ -111,7 +112,8 @@ class EditProfileViewModel extends ChangeNotifier {
     final user = _user;
     if (_isSaving || user == null) return false;
 
-    final invalid = Validators.name(_name) ??
+    final invalid =
+        Validators.name(_name) ??
         Validators.email(_email) ??
         Validators.phone(_phone);
     if (invalid != null) {

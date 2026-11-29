@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../conduct_reports/domain/entities/conduct_report.dart';
+import '../../../notifications/data/models/notification_model.dart';
 import '../../../notifications/data/models/notification_notices.dart';
+import '../../../notifications/domain/entities/app_notification.dart';
 
 /// Reglas de las sanciones progresivas por reportes de conducta validados
 /// (HU-7.4), aplicadas sobre los documentos que se leen dentro de la
@@ -21,7 +23,8 @@ abstract final class ConductSanctionPlan {
 
   /// Días de suspensión temporal que corresponden al número de reporte
   /// validado (2 -> 5, 3 -> 10, 4 -> 20). Los demás no suspenden.
-  static int suspensionDaysFor(int validatedReports) => switch (validatedReports) {
+  static int suspensionDaysFor(int validatedReports) =>
+      switch (validatedReports) {
         2 => 5,
         3 => 10,
         4 => 20,
@@ -59,7 +62,8 @@ abstract final class ConductSanctionPlan {
     required DateTime now,
     bool hasActiveIncidents = false,
   }) {
-    if (decision != ConductReportStatus.validated || user == null) return const {};
+    if (decision != ConductReportStatus.validated || user == null)
+      return const {};
 
     final current = (user['reportesValidados'] as num?)?.toInt() ?? 0;
     final next = current + 1;
@@ -123,6 +127,32 @@ abstract final class ConductSanctionPlan {
       'suspensionPendiente': false,
       'diasSuspensionPendiente': 0,
     };
+  }
+
+  /// Aviso a [adminId] de que el técnico [technicianId] tiene una suspensión
+  /// de [suspensionDays] días pendiente porque aún tiene incidencias activas:
+  /// ya no recibe asignaciones y hay que reasignarlas desde el historial
+  /// para que se aplique (HU-7.4).
+  static Map<String, dynamic> activeIncidentsNotice({
+    required String adminId,
+    required String technicianId,
+    required String technicianName,
+    required int suspensionDays,
+  }) {
+    final name = technicianName.trim().isEmpty
+        ? 'El técnico'
+        : 'El técnico ${technicianName.trim()}';
+    return NotificationModel.newNotice(
+      userId: adminId,
+      type: NotificationType.technicianActiveIncidents,
+      title: 'Técnico con incidencias activas',
+      message:
+          '$name tiene una suspensión de $suspensionDays días pendiente y '
+          'aún tiene incidencias Asignadas o En proceso. Ya no recibirá '
+          'nuevas asignaciones. Reasigna sus incidencias desde el historial '
+          'para que se aplique la suspensión.',
+      refId: technicianId,
+    );
   }
 
   /// Notificaciones que se generan al validar un reporte, según la sanción.

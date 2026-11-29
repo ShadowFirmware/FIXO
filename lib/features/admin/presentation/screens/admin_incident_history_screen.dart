@@ -124,7 +124,11 @@ class _AdminIncidentHistoryScreenState
             child: HistoryIncidentCard(
               key: ValueKey(record.id),
               record: record,
-              onTap: () => showHistoryIncidentDetail(context, record),
+              onTap: () => showHistoryIncidentDetail(
+                context,
+                record,
+                viewModel: _viewModel,
+              ),
             ),
           );
         },
@@ -139,7 +143,11 @@ class _AdminIncidentHistoryScreenState
             padding: const EdgeInsets.all(12),
             child: HistoryIncidentTable(
               items: items,
-              onView: (record) => showHistoryIncidentDetail(context, record),
+              onView: (record) => showHistoryIncidentDetail(
+                context,
+                record,
+                viewModel: _viewModel,
+              ),
             ),
           ),
         ),

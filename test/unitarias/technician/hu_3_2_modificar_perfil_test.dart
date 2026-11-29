@@ -98,7 +98,8 @@ void _technicianEditProfileScreen() {
   testWidgets('PU-502 la especialidad es de solo lectura', (tester) async {
     await openForm(tester);
 
-    expect(find.text('electricidad'), findsOneWidget);
+    // "electricidad" (texto libre) se muestra con el nombre del catálogo.
+    expect(find.text('Luz'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(3));
   });
@@ -179,7 +180,8 @@ void _technicianEditProfileScreen() {
     expect(profiles.emailRequests, isEmpty);
     expect(profile.name, 'Juan Pérez');
     expect(profile.phone, '7779998877');
-    expect(profile.specialty, 'electricidad');
+    // Se conserva (se muestra con el nombre del catálogo).
+    expect(profile.specialty, 'Luz');
     expect(find.text('Tu perfil se actualizó correctamente'), findsOneWidget);
     expect(find.byType(TechnicianEditProfileScreen), findsNothing);
   });

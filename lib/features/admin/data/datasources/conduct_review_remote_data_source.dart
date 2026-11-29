@@ -5,8 +5,6 @@ import '../../../auth/domain/entities/app_user.dart';
 import '../../../conduct_reports/data/models/conduct_report_model.dart';
 import '../../../conduct_reports/domain/entities/conduct_report.dart';
 import '../../../incidents/domain/entities/incident.dart';
-import '../../../notifications/data/models/notification_model.dart';
-import '../../../notifications/domain/entities/app_notification.dart';
 import '../models/conduct_review_plan.dart';
 import '../models/conduct_sanction_plan.dart';
 
@@ -179,15 +177,13 @@ class ConductReviewRemoteDataSource {
         for (final adminId in adminIds) {
           transaction.set(
             notifications.doc(),
-            NotificationModel.newNotice(
-              userId: adminId,
-              type: NotificationType.conductReport,
-              title: 'Técnico con incidencias activas',
-              message:
-                  'El técnico ${reportedUser?['nombre'] ?? ''} tiene '
-                  'incidencias pendientes de atención; se bloquearon nuevas '
-                  'asignaciones hasta reasignarlas.',
-              refId: sanctionedId,
+            ConductSanctionPlan.activeIncidentsNotice(
+              adminId: adminId,
+              technicianId: sanctionedId,
+              technicianName: reportedUser?['nombre'] as String? ?? '',
+              suspensionDays: ConductSanctionPlan.suspensionDaysFor(
+                nextValidated,
+              ),
             ),
           );
         }

@@ -97,14 +97,7 @@ abstract final class Validators {
     return null;
   }
 
-  /// Especialidad del técnico, por ejemplo "Electricidad".
-  static String? specialty(String? value) {
-    final specialty = value?.trim() ?? '';
-    if (specialty.isEmpty) return 'Ingresa la especialidad';
-    if (specialty.length < 3) return 'La especialidad es demasiado corta';
-    if (specialty.length > 40) {
-      return 'La especialidad no debe pasar de 40 caracteres';
-    }
-    return null;
-  }
+  /// Especialidades del técnico, elegidas del catálogo (HU-4.4 y HU-4.5).
+  static String? specialties(Iterable<Object> selected) =>
+      selected.isEmpty ? 'Elige al menos una especialidad' : null;
 }

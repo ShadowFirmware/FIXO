@@ -29,8 +29,7 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
         .asyncMap((incidents) async {
           final sorted = [...incidents]..sort(compareOldestFirst);
           return Future.wait([
-            for (final incident in sorted)
-              _withNames(incident),
+            for (final incident in sorted) _withNames(incident),
           ]);
         })
         .handleError((Object e) {
@@ -171,6 +170,25 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
       throw IncidentFailure.alreadyRejected;
     } on IncidentNotPendingException {
       throw IncidentFailure.notPending;
+    } on TechnicianUnavailableException {
+      throw IncidentFailure.technicianUnavailable;
+    } on FirebaseException catch (e) {
+      throw _failureFor(e);
+    }
+  }
+
+  @override
+  Future<void> reassign({
+    required String incidentId,
+    required String technicianId,
+  }) async {
+    try {
+      await _remote.reassign(
+        incidentId: incidentId,
+        newTechnicianId: technicianId,
+      );
+    } on IncidentNotPendingException {
+      throw IncidentFailure.notReassignable;
     } on TechnicianUnavailableException {
       throw IncidentFailure.technicianUnavailable;
     } on FirebaseException catch (e) {

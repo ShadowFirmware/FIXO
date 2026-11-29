@@ -1,10 +1,28 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fixo/app/routes/route_names.dart';
+import 'package:fixo/core/errors/incident_failure.dart';
+import 'package:fixo/core/theme/app_theme.dart';
+import 'package:fixo/features/admin/data/datasources/incident_admin_remote_data_source.dart';
+import 'package:fixo/features/admin/data/models/account_activation_plan.dart';
 import 'package:fixo/features/admin/data/models/conduct_sanction_plan.dart';
+import 'package:fixo/features/admin/data/repositories/incident_admin_repository_impl.dart';
+import 'package:fixo/features/admin/presentation/providers/admin_incident_history_view_model.dart';
+import 'package:fixo/features/admin/presentation/widgets/history_incident_detail.dart';
+import 'package:fixo/features/auth/domain/entities/app_user.dart';
 import 'package:fixo/features/conduct_reports/domain/entities/conduct_report.dart';
+import 'package:fixo/features/incidents/domain/entities/incident.dart';
+import 'package:fixo/features/notifications/domain/entities/app_notification.dart';
+import 'package:fixo/features/notifications/presentation/providers/notifications_view_model.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'admin_history_fakes.dart';
+import 'pending_incidents_fakes.dart';
 
 /// HU-7.4 Gestionar estado de conducta y sanciones.
 void main() {
+  _reactivationAndReassignment();
+
   final now = DateTime(2026, 11, 25, 10);
 
   group('ConductSanctionPlan', () {
@@ -154,5 +172,261 @@ void main() {
         'cuenta_deshabilitada',
       ]);
     });
+  });
+}
+
+/// Reactivación por el administrador y reasignación de las incidencias de
+/// un técnico con una suspensión pendiente (HU-7.4).
+void _reactivationAndReassignment() {
+  AppUser technician(String uid, String specialty) => AppUser(
+    uid: uid,
+    name: uid,
+    email: '$uid@correo.com',
+    phone: '7774445566',
+    role: UserRole.technician,
+    accountStatus: AccountStatus.active,
+    specialty: specialty,
+    available: true,
+  );
+
+  test('PU-758 al habilitar una cuenta deshabilitada se avisa de la '
+      'reactivación; una dada de baja no', () {
+    final notice = AccountActivationPlan.notice(
+      uid: 'u1',
+      user: {'estadoCuenta': 'deshabilitada'},
+    );
+    expect(notice?['usuarioId'], 'u1');
+    expect(notice?['tipo'], NotificationType.accountReactivated.value);
+    expect(notice?['titulo'], 'Cuenta reactivada');
+    expect(notice?['mensaje'], contains('El administrador reactivó tu cuenta'));
+
+    for (final status in ['baja', 'activa', 'suspendida']) {
+      expect(
+        AccountActivationPlan.notice(uid: 'u1', user: {'estadoCuenta': status}),
+        isNull,
+        reason: status,
+      );
+    }
+    expect(AccountActivationPlan.notice(uid: 'u1', user: null), isNull);
+
+    expect(AccountActivationPlan.update(technician: true), {
+      'estadoCuenta': 'activa',
+      'disponible': true,
+    });
+    expect(AccountActivationPlan.update(technician: false), {
+      'estadoCuenta': 'activa',
+    });
+  });
+
+  test('PU-759 el aviso de un técnico con incidencias activas pide '
+      'reasignarlas y lleva al historial', () {
+    final notice = ConductSanctionPlan.activeIncidentsNotice(
+      adminId: 'uid-admin',
+      technicianId: 'tec-juan',
+      technicianName: 'Juan Pérez',
+      suspensionDays: 5,
+    );
+    expect(notice['usuarioId'], 'uid-admin');
+    expect(notice['tipo'], NotificationType.technicianActiveIncidents.value);
+    expect(notice['titulo'], 'Técnico con incidencias activas');
+    expect(notice['refId'], 'tec-juan');
+    expect(notice['mensaje'], contains('Juan Pérez'));
+    expect(notice['mensaje'], contains('5 días'));
+    expect(notice['mensaje'], contains('desde el historial'));
+
+    const read = AppNotification(
+      id: 'n1',
+      userId: 'uid-admin',
+      type: NotificationType.technicianActiveIncidents,
+      title: 'Técnico con incidencias activas',
+      message: '',
+      refId: 'tec-juan',
+    );
+    expect(NotificationsViewModel.destinationOf(UserRole.admin, read), (
+      RouteNames.adminIncidentHistory,
+      null,
+    ));
+    expect(
+      NotificationsViewModel.destinationOf(UserRole.technician, read),
+      isNull,
+    );
+  });
+
+  test('PU-760 se reasignan solo las incidencias activas, a otro técnico, y '
+      'se traducen los errores', () async {
+    final repository = FakeIncidentAdminRepository()
+      ..technicians = [
+        technician('tec-juan', 'Agua'),
+        technician('tec-luis', 'Luz'),
+      ];
+    final viewModel = AdminIncidentHistoryViewModel(repository: repository);
+    addTearDown(viewModel.dispose);
+
+    final assigned = historyRecord(
+      historyIncident(
+        1,
+        status: IncidentStatus.assigned,
+        technicianId: 'tec-juan',
+      ),
+      technicianName: 'Juan',
+    );
+    expect(AdminIncidentHistoryViewModel.canReassign(assigned), isTrue);
+    expect(
+      AdminIncidentHistoryViewModel.canReassign(
+        historyRecord(
+          historyIncident(
+            2,
+            status: IncidentStatus.inProgress,
+            technicianId: 'tec-juan',
+          ),
+        ),
+      ),
+      isTrue,
+    );
+    for (final status in [
+      IncidentStatus.pending,
+      IncidentStatus.resolved,
+      IncidentStatus.rejected,
+    ]) {
+      expect(
+        AdminIncidentHistoryViewModel.canReassign(
+          historyRecord(historyIncident(3, status: status, technicianId: 'x')),
+        ),
+        isFalse,
+        reason: status.label,
+      );
+    }
+
+    // No se ofrece el técnico que ya la tiene.
+    expect((await viewModel.techniciansFor(assigned)).map((t) => t.uid), [
+      'tec-luis',
+    ]);
+
+    expect(await viewModel.reassign(assigned, 'tec-luis'), isNull);
+    expect(repository.reassigned, {'inc-1': 'tec-luis'});
+
+    repository.actionError = IncidentFailure.technicianUnavailable;
+    expect(
+      await viewModel.reassign(assigned, 'tec-luis'),
+      IncidentFailure.technicianUnavailable.message,
+    );
+    expect(
+      await viewModel.reassign(
+        historyRecord(historyIncident(4, status: IncidentStatus.resolved)),
+        'tec-luis',
+      ),
+      IncidentFailure.notReassignable.message,
+    );
+
+    // El repositorio traduce las reglas de la transacción.
+    Future<void> repositoryFails(Object error) => IncidentAdminRepositoryImpl(
+      remote: FakeIncidentAdminRemoteDataSource()..actionError = error,
+    ).reassign(incidentId: 'inc-1', technicianId: 'tec-luis');
+    await expectLater(
+      repositoryFails(const IncidentNotPendingException()),
+      throwsA(same(IncidentFailure.notReassignable)),
+    );
+    await expectLater(
+      repositoryFails(const TechnicianUnavailableException()),
+      throwsA(same(IncidentFailure.technicianUnavailable)),
+    );
+    final remote = FakeIncidentAdminRemoteDataSource();
+    await IncidentAdminRepositoryImpl(remote: remote)
+        .reassign(incidentId: 'inc-1', technicianId: 'tec-luis');
+    expect(remote.reassigned, {'inc-1': 'tec-luis'});
+  });
+
+  testWidgets('PU-761 desde el detalle del historial se reasigna la '
+      'incidencia a otro técnico, con el recomendado primero', (tester) async {
+    tester.view
+      ..physicalSize = const Size(430, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = FakeIncidentAdminRepository()
+      ..technicians = [
+        technician('tec-juan', 'Agua'),
+        technician('tec-luis', 'Luz'),
+        technician('tec-ana', 'Agua'),
+      ];
+    final viewModel = AdminIncidentHistoryViewModel(repository: repository);
+    addTearDown(viewModel.dispose);
+    final assigned = historyRecord(
+      historyIncident(
+        1,
+        status: IncidentStatus.assigned,
+        technicianId: 'tec-juan',
+      ),
+      technicianName: 'Juan',
+    );
+    final resolved = historyRecord(
+      historyIncident(2, status: IncidentStatus.resolved),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Column(
+              children: [
+                TextButton(
+                  onPressed: () => showHistoryIncidentDetail(
+                    context,
+                    assigned,
+                    viewModel: viewModel,
+                  ),
+                  child: const Text('Abrir asignada'),
+                ),
+                TextButton(
+                  onPressed: () => showHistoryIncidentDetail(
+                    context,
+                    resolved,
+                    viewModel: viewModel,
+                  ),
+                  child: const Text('Abrir resuelta'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Una resuelta no se puede reasignar.
+    await tester.tap(find.text('Abrir resuelta'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('historyDetail.reassign')), findsNothing);
+    await tester.tap(find.byKey(const Key('historyDetail.close')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Abrir asignada'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('historyDetail.reassign')));
+    await tester.pumpAndSettle();
+
+    // No aparece el técnico actual; la de Agua va primero y recomendada.
+    expect(find.byKey(const Key('assign.technician.tec-juan')), findsNothing);
+    expect(find.byKey(const Key('assign.recommended.tec-ana')), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('assign.technician.tec-ana'))).dy,
+      lessThan(
+        tester
+            .getTopLeft(find.byKey(const Key('assign.technician.tec-luis')))
+            .dy,
+      ),
+    );
+
+    // Sin elegir no se reasigna.
+    await tester.tap(find.text('Reasignar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selecciona un técnico'), findsOneWidget);
+    expect(repository.reassigned, isEmpty);
+
+    await tester.tap(find.byKey(const Key('assign.technician.tec-ana')));
+    await tester.pump();
+    await tester.tap(find.text('Reasignar'));
+    await tester.pumpAndSettle();
+    expect(repository.reassigned, {'inc-1': 'tec-ana'});
+    expect(find.text('Incidencia INC-0001 reasignada.'), findsOneWidget);
   });
 }

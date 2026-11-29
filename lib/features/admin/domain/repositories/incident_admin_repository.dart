@@ -27,6 +27,15 @@ abstract interface class IncidentAdminRepository {
     required DateTime estimatedTime,
   });
 
+  /// Pasa una incidencia Asignada o En proceso a [technicianId], por ejemplo
+  /// porque su técnico tiene una sanción pendiente (HU-7.4). Si el técnico
+  /// anterior se queda sin incidencias activas, se le aplica esa sanción.
+  /// Lanza `IncidentFailure`.
+  Future<void> reassign({
+    required String incidentId,
+    required String technicianId,
+  });
+
   /// Rechaza la incidencia con el motivo. Lanza `IncidentFailure`.
   Future<void> reject({required String incidentId, required String comment});
 }

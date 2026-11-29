@@ -4,10 +4,12 @@ import 'package:fixo/core/theme/app_theme.dart';
 import 'package:fixo/features/admin/data/datasources/incident_admin_remote_data_source.dart';
 import 'package:fixo/features/admin/data/models/assignment_plan.dart';
 import 'package:fixo/features/admin/presentation/providers/pending_incidents_view_model.dart';
+import 'package:fixo/features/admin/presentation/widgets/assign_incident_dialog.dart';
 import 'package:fixo/features/admin/presentation/widgets/estimated_time_field.dart';
 import 'package:fixo/features/admin/presentation/widgets/pending_incident_widgets.dart';
 import 'package:fixo/features/auth/data/models/user_model.dart';
 import 'package:fixo/features/auth/domain/entities/app_user.dart';
+import 'package:fixo/features/incidents/domain/entities/incident.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +19,7 @@ import 'pending_incidents_fakes.dart';
 void main() {
   _assignmentPlan();
   _assignIncident();
+  _recommendedTechnicians();
 }
 
 /// HU-4.9 Asignar un técnico y establecer hora estimada: reglas y datos que
@@ -279,7 +282,14 @@ void _assignIncident() {
     expect(find.text('Incidencia 1'), findsOneWidget);
     expect(find.text('Agua · Torre A – 4B'), findsOneWidget);
     expect(find.text('Juan Pérez'), findsOneWidget);
-    expect(find.text('Plomería · 7774445566'), findsOneWidget);
+    // "plomería" (texto libre) se muestra como Agua y, como la incidencia
+    // es de Agua, Juan aparece primero y recomendado.
+    expect(find.text('Agua · 7774445566'), findsOneWidget);
+    expect(
+      find.byKey(const Key('assign.recommended.tec-juan')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('assign.recommended.tec-luis')), findsNothing);
     expect(find.text('Sin especialidad'), findsOneWidget);
 
     await tester.tap(confirmButton());
@@ -347,5 +357,43 @@ void _assignIncident() {
       find.text(IncidentFailure.technicianUnavailable.message),
       findsOneWidget,
     );
+  });
+}
+
+/// Técnicos recomendados por especialidad al asignar (HU-4.9).
+void _recommendedTechnicians() {
+  AppUser technician(String uid, String? specialty) => AppUser(
+    uid: uid,
+    name: uid,
+    email: '$uid@correo.com',
+    phone: '7774445566',
+    role: UserRole.technician,
+    accountStatus: AccountStatus.active,
+    specialty: specialty,
+    available: true,
+  );
+
+  test('PU-756 los técnicos de la especialidad de la incidencia van primero '
+      'y no se oculta a ninguno', () {
+    final technicians = [
+      technician('ana', 'Luz'),
+      technician('beto', 'Plomería'),
+      technician('caro', null),
+      technician('dani', 'Luz, Agua'),
+    ];
+
+    final water = AssignIncidentDialog.recommendedFirst(
+      technicians,
+      IncidentType.water,
+    );
+    // Primero los de Agua, en el orden en que llegaron; después los demás.
+    expect(water.map((t) => t.uid), ['beto', 'dani', 'ana', 'caro']);
+
+    final structure = AssignIncidentDialog.recommendedFirst(
+      technicians,
+      IncidentType.structure,
+    );
+    // Si nadie coincide, se conserva el orden.
+    expect(structure.map((t) => t.uid), ['ana', 'beto', 'caro', 'dani']);
   });
 }

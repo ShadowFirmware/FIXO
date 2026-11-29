@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../technician/domain/entities/technician_specialty.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../providers/admin_users_view_model.dart';
@@ -103,9 +104,7 @@ class UserDetails extends StatelessWidget {
         (
           Icons.handyman_outlined,
           'Especialidad',
-          user.specialty?.trim().isNotEmpty ?? false
-              ? user.specialty!
-              : 'Sin registrar',
+          TechnicianSpecialty.display(user.specialty) ?? 'Sin registrar',
         ),
         (
           Icons.event_available_outlined,
