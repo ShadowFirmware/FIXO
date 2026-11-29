@@ -59,8 +59,9 @@ class ConductReviewRemoteDataSource {
     final users = _firestore.collection(FirestoreCollections.users);
     final reviewerRef = users.doc(reviewerId);
     final incidents = _firestore.collection(FirestoreCollections.incidents);
-    final notifications =
-        _firestore.collection(FirestoreCollections.notifications);
+    final notifications = _firestore.collection(
+      FirestoreCollections.notifications,
+    );
 
     // Lecturas previas fuera de la transacción para poder consultar
     // incidencias activas y administradores.
@@ -102,11 +103,26 @@ class ConductReviewRemoteDataSource {
     }
 
     await _firestore.runTransaction((transaction) async {
+      // Firestore exige que todas las lecturas de la transacción vayan antes
+      // de cualquier escritura. Si el perfil del reportado se leyera después
+      // de marcar el reporte, la transacción fallaría y no se podría validar
+      // ningún reporte (rechazar sí funcionaba porque no lo lee).
       final reportDoc = await transaction.get(reportRef);
       final reviewerDoc = await transaction.get(reviewerRef);
+      final reportData = reportDoc.data();
+      final reportedIdTx = reportData?['reportadoId'] as String?;
+      final validates =
+          decision == ConductReportStatus.validated &&
+          reportedIdTx != null &&
+          reportedIdTx.isNotEmpty;
+      final reportedRef = validates ? users.doc(reportedIdTx) : null;
+      final reportedDoc = reportedRef == null
+          ? null
+          : await transaction.get(reportedRef);
+
       final reviewer = reviewerDoc.data();
       ConductReviewPlan.validate(
-        report: reportDoc.data(),
+        report: reportData,
         reviewer: reviewer,
         decision: decision,
       );
@@ -119,14 +135,10 @@ class ConductReviewRemoteDataSource {
         ),
       );
 
-      if (decision != ConductReportStatus.validated) return;
-
-      final reportData = reportDoc.data()!;
-      final reportedIdTx = reportData['reportadoId'] as String?;
-      if (reportedIdTx == null || reportedIdTx.isEmpty) return;
-
-      final reportedRef = users.doc(reportedIdTx);
-      final reportedDoc = await transaction.get(reportedRef);
+      if (reportedRef == null || reportedDoc == null) return;
+      // Si se valida, ConductReviewPlan.validate ya revisó que el reporte
+      // existe, y [validates] que tiene a quién sancionar.
+      final sanctionedId = reportedIdTx!;
       final reportedUser = reportedDoc.data();
 
       final now = DateTime.now();
@@ -148,9 +160,9 @@ class ConductReviewRemoteDataSource {
         now: now,
       );
 
-      final reason = reportData['motivo'] as String? ?? '';
+      final reason = reportData?['motivo'] as String? ?? '';
       final notices = ConductSanctionPlan.notices(
-        userId: reportedIdTx,
+        userId: sanctionedId,
         reportId: reportId,
         validatedReports: nextValidated,
         reason: reason,
@@ -175,7 +187,7 @@ class ConductReviewRemoteDataSource {
                   'El técnico ${reportedUser?['nombre'] ?? ''} tiene '
                   'incidencias pendientes de atención; se bloquearon nuevas '
                   'asignaciones hasta reasignarlas.',
-              refId: reportedIdTx,
+              refId: sanctionedId,
             ),
           );
         }
