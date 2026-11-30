@@ -9,7 +9,6 @@ import '../providers/assigned_incidents_view_model.dart';
 import '../../domain/entities/assigned_incident.dart';
 import '../widgets/assigned_incident_card.dart';
 import '../widgets/assigned_detail_widgets.dart';
-import '../widgets/assigned_status_filter.dart';
 
 /// Pantalla de inicio del técnico: HU-3.3 Consultar incidencias asignadas.
 class TechnicianHomeScreen extends StatefulWidget {
@@ -49,8 +48,10 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // El padding del MediaQuery ya incluye el alto de ambas barras.
-    final padding = MediaQuery.paddingOf(context);
+    // Aquí, fuera del Scaffold, el MediaQuery no incluye la barra superior:
+    // se suma para que el contenido no quede debajo de ella. La barra
+    // inferior sí llega incluida.
+    final padding = FixoAppBar.bodyPaddingOf(context, withSubtitle: true);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
@@ -79,15 +80,6 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
                     ),
                   ),
                 ),
-                // El filtro solo tiene sentido si hay incidencias.
-                if (vm.state == AssignedIncidentsState.loaded &&
-                    vm.incidents.isNotEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: AssignedStatusFilter(viewModel: vm),
-                    ),
-                  ),
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(20, 16, 20, padding.bottom + 24),
                   sliver: switch (vm.state) {
@@ -106,26 +98,16 @@ class _TechnicianHomeScreenState extends State<TechnicianHomeScreen> {
                         when vm.emptyMessage != null =>
                       SliverFillRemaining(
                         hasScrollBody: false,
-                        child: vm.incidents.isEmpty
-                            ? HistoryMessage(
-                                icon: Icons.assignment_turned_in_outlined,
-                                message: vm.emptyMessage!,
-                              )
-                            : HistoryMessage(
-                                icon: Icons.filter_alt_off_outlined,
-                                message: vm.emptyMessage!,
-                                action: OutlinedButton(
-                                  key: const Key('assigned.showAll'),
-                                  onPressed: () => vm.setStatusFilter(null),
-                                  child: const Text('Ver todas'),
-                                ),
-                              ),
+                        child: HistoryMessage(
+                          icon: Icons.assignment_turned_in_outlined,
+                          message: vm.emptyMessage!,
+                        ),
                       ),
                     AssignedIncidentsState.loaded => SliverList.separated(
-                      itemCount: vm.results.length,
+                      itemCount: vm.incidents.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
-                        final item = vm.results[index];
+                        final item = vm.incidents[index];
                         return AssignedIncidentCard(
                           key: ValueKey(item.id),
                           item: item,

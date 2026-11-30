@@ -14,7 +14,7 @@ class AuthFailure implements Exception {
     'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
   );
   static const network = AuthFailure(
-    'No hay conexión a internet. Revisa tu red e inténtalo de nuevo.',
+    'No hay conexión a internet o está tardando demasiado. Revisa tu red e inténtalo de nuevo.',
   );
   static const unknown = AuthFailure(
     'Ocurrió un error inesperado. Inténtalo de nuevo.',

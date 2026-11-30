@@ -10,6 +10,7 @@ import 'package:fixo/features/admin/presentation/widgets/admin_drawer.dart';
 import 'package:fixo/features/conduct_reports/data/models/conduct_report_model.dart';
 import 'package:fixo/features/conduct_reports/domain/entities/conduct_report.dart';
 import 'package:fixo/features/incidents/presentation/widgets/evidence_gallery.dart';
+import 'package:fixo/shared/widgets/detail_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -570,13 +571,16 @@ void _conductReviewScreen() {
     await tester.tap(inCard(1, find.text('Mala actitud')));
     await tester.pumpAndSettle();
 
-    expect(find.text('RC-0001 · Mala actitud'), findsOneWidget);
+    Finder inHeader(String text) => find.descendant(
+      of: find.byType(DetailHeader),
+      matching: find.text(text),
+    );
+    expect(inHeader('RC-0001'), findsOneWidget);
+    expect(inHeader('Mala actitud'), findsOneWidget);
     for (final (label, value) in [
-      ('Identificador', 'RC-0001'),
       ('Reportado por', 'María López Hernández (Residente)'),
       ('Usuario reportado', 'Juan Pérez Ramírez (Técnico)'),
       ('Incidencia relacionada', 'INC-0007 · Fuga en baño'),
-      ('Motivo', 'Mala actitud'),
       ('Descripción de lo ocurrido', 'Me habló de forma grosera al terminar.'),
       ('Fecha', '20 de noviembre de 2026, 4:05 p. m.'),
     ]) {
@@ -690,11 +694,18 @@ void _conductReviewScreen() {
   testWidgets('PU-710 al abrirse desde el aviso muestra el detalle del '
       'reporte', (tester) async {
     await pump(tester, initialReportId: 'inc-9_uid-residente');
-    expect(find.text('RC-0003 · Retraso'), findsOneWidget);
+    expect(find.byType(DetailHeader), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(DetailHeader),
+        matching: find.text('RC-0003'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Cerrar'));
     await tester.pumpAndSettle();
-    expect(find.text('RC-0003 · Retraso'), findsNothing);
+    expect(find.byType(DetailHeader), findsNothing);
   });
 
   testWidgets('PU-711 si el reporte del aviso ya no existe, se avisa', (

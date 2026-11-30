@@ -40,7 +40,7 @@ class ConductReportFailure implements Exception {
     'No se pudieron subir las evidencias. Inténtalo de nuevo.',
   );
   static const network = ConductReportFailure(
-    'No hay conexión a internet. El reporte no se envió.',
+    'No hay conexión a internet o está tardando demasiado. El reporte no se envió.',
   );
   static const permissionDenied = ConductReportFailure(
     'No tienes permiso para enviar reportes de conducta.',
@@ -104,7 +104,7 @@ class ConductReportFailure implements Exception {
     'No se pudo guardar la revisión del reporte. Inténtalo de nuevo.',
   );
   static const reviewNetwork = ConductReportFailure(
-    'No hay conexión a internet. La revisión no se guardó.',
+    'No hay conexión a internet o está tardando demasiado. La revisión no se guardó.',
   );
 
   @override

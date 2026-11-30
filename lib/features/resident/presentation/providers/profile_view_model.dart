@@ -112,6 +112,11 @@ class ProfileViewModel extends ChangeNotifier {
     null => _noData,
   };
 
+  /// Estado de conducta y reportes validados (HU-7.4). Es de solo lectura:
+  /// solo cambia cuando el administrador valida un reporte.
+  String get conductStatus =>
+      ConductStatus.summary(_user?.conductStatus, _user?.validatedReports ?? 0);
+
   String get memberSince {
     final date = _user?.createdAt;
     if (date == null) return _noData;

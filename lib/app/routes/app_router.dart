@@ -7,7 +7,6 @@ import '../../features/admin/presentation/screens/admin_home_screen.dart';
 import '../../features/admin/presentation/screens/admin_housings_screen.dart';
 import '../../features/admin/presentation/screens/admin_incident_history_screen.dart';
 import '../../features/admin/presentation/screens/admin_notifications_screen.dart';
-import '../../features/admin/presentation/screens/admin_pending_incidents_screen.dart';
 import '../../features/admin/presentation/screens/admin_profile_screen.dart';
 import '../../features/admin/presentation/screens/admin_statistics_screen.dart';
 import '../../features/admin/presentation/screens/admin_users_screen.dart';
@@ -155,7 +154,8 @@ abstract final class AppRouter {
       case RouteNames.adminHousings:
         return _page(const AdminHousingsScreen(), settings);
       case RouteNames.adminPendingIncidents:
-        return _page(const AdminPendingIncidentsScreen(), settings);
+        // Las pendientes se consultan en el inicio.
+        return _page(const AdminHomeScreen(), settings);
       case RouteNames.adminIncidentHistory:
         return _page(const AdminIncidentHistoryScreen(), settings);
       case RouteNames.adminStatistics:

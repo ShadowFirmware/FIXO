@@ -78,6 +78,18 @@ class AdminUsersViewModel extends ChangeNotifier {
       ? users.length
       : users.where((user) => ManagedRole.of(user) == role).length;
 
+  /// Cuántos usuarios se muestran, por ejemplo "3 usuarios" o, con un filtro
+  /// o una búsqueda, "Mostrando 2 de 3 usuarios". `null` si no hay usuarios.
+  String? get countLabel {
+    final total = users.length;
+    if (total == 0) return null;
+    String plural(int n) => n == 1 ? '1 usuario' : '$n usuarios';
+    final shown = results.length;
+    return shown == total
+        ? plural(total)
+        : 'Mostrando $shown de ${plural(total)}';
+  }
+
   /// Usuarios que cumplen el filtro de rol y la búsqueda por nombre,
   /// correo o teléfono.
   List<AppUser> get results {

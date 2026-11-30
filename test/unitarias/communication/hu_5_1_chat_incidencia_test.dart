@@ -12,6 +12,9 @@ import 'package:fixo/features/communication/data/models/chat_message_model.dart'
 import 'package:fixo/features/communication/data/repositories/chat_repository_impl.dart';
 import 'package:fixo/features/communication/domain/entities/chat_access.dart';
 import 'package:fixo/features/communication/domain/entities/chat_message.dart';
+import 'package:fixo/features/communication/domain/entities/chat_unread.dart';
+import 'package:fixo/features/communication/presentation/widgets/chat_app_bar_action.dart';
+import 'package:fixo/shared/widgets/fixo_app_bar.dart';
 import 'package:fixo/features/communication/presentation/providers/chat_view_model.dart';
 import 'package:fixo/features/communication/presentation/screens/incident_chat_screen.dart';
 import 'package:fixo/features/communication/presentation/widgets/chat_widgets.dart';
@@ -29,6 +32,8 @@ import 'chat_fakes.dart';
 /// HU-5.1 Comunicarse mediante chat dentro de una incidencia: mensajes,
 /// acceso, envío, tiempo real, historial y modo de solo lectura.
 void main() {
+  _unreadMessages();
+
   final now = DateTime(2026, 11, 12, 10);
 
   /// Deja que lleguen los eventos de los streams.
@@ -654,5 +659,127 @@ void main() {
       expect(opened.single.name, RouteNames.incidentChat);
       expect(opened.single.arguments, 'inc-1');
     });
+  });
+}
+
+/// Mensajes nuevos en el ícono del chat y aviso de que el chat se guarda.
+void _unreadMessages() {
+  final now = DateTime(2026, 11, 29, 10);
+
+  test('PU-767 cuenta solo los mensajes de la otra persona posteriores a la '
+      'última vez que se abrió el chat', () {
+    final messages = [
+      chatMessage('m1', authorId: technicianUid, sentAt: now),
+      chatMessage(
+        'm2',
+        authorId: technicianUid,
+        sentAt: now.add(const Duration(minutes: 5)),
+      ),
+      chatMessage(
+        'm3',
+        authorId: residentUid,
+        sentAt: now.add(const Duration(minutes: 6)),
+      ),
+      // Se está enviando: todavía no tiene fecha.
+      chatMessage('m4', authorId: technicianUid),
+    ];
+
+    // Nunca lo ha abierto: cuentan todos los del técnico ya enviados.
+    expect(ChatUnread.count(messages, userId: residentUid, lastRead: null), 2);
+    expect(
+      ChatUnread.count(
+        messages,
+        userId: residentUid,
+        lastRead: now.add(const Duration(minutes: 1)),
+      ),
+      1,
+    );
+    // Los propios nunca cuentan.
+    expect(
+      ChatUnread.count(messages, userId: technicianUid, lastRead: null),
+      1,
+    );
+
+    expect(ChatUnread.label(0), '');
+    expect(ChatUnread.label(3), '3');
+    expect(ChatUnread.label(12), '9+');
+  });
+
+  test('PU-768 con el chat abierto lo que llega se marca como visto, también '
+      'al salir', () async {
+    final repository = FakeChatRepository();
+    addTearDown(repository.close);
+    final viewModel = ChatViewModel(
+      incidentId: 'inc-1',
+      session: AuthSession.withRepository(FakeAuthRepository())
+        ..start(TestUsers.resident()),
+      repository: repository,
+      clock: () => now,
+    );
+
+    repository.contextController.add(chatContext());
+    await pumpEventQueue();
+    expect(repository.readMarks, isEmpty);
+
+    repository.messagesController.add([
+      chatMessage('m1', authorId: technicianUid, sentAt: now),
+    ]);
+    await pumpEventQueue();
+    expect(repository.readMarks, [('inc-1', residentUid)]);
+
+    viewModel.dispose();
+    expect(repository.readMarks, hasLength(2));
+  });
+
+  testWidgets('PU-769 el ícono del chat muestra los mensajes nuevos y el chat '
+      'avisa que se guarda', (tester) async {
+    final repository = FakeChatRepository();
+    addTearDown(repository.close);
+    final session = AuthSession.withRepository(FakeAuthRepository())
+      ..start(TestUsers.resident());
+    final opened = <Object?>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          appBar: FixoAppBar(
+            title: 'Detalle',
+            actions: [
+              ChatAppBarAction(
+                incidentId: 'inc-1',
+                session: session,
+                repository: repository,
+              ),
+            ],
+          ),
+        ),
+        onGenerateRoute: (settings) {
+          opened.add(settings.arguments);
+          return MaterialPageRoute<void>(builder: (_) => const Scaffold());
+        },
+      ),
+    );
+
+    // Sin mensajes nuevos no hay número.
+    repository.unreadController.add(0);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('appBarAction.badge')), findsNothing);
+
+    repository.unreadController.add(3);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('appBarAction.badge')), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.byTooltip('Chat, 3 mensajes nuevos'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('detail.chat')));
+    await tester.pumpAndSettle();
+    expect(opened, ['inc-1']);
+
+    // El aviso de que el chat se guarda y puede revisarse.
+    expect(ChatHistoryNote.message, contains('se guarda con la incidencia'));
+    expect(ChatHistoryNote.message, contains('reporte de conducta'));
   });
 }

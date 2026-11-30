@@ -80,10 +80,7 @@ class _ResidentShellScreenState extends State<ResidentShellScreen> {
               child: IndexedStack(
                 index: tab.index,
                 children: [
-                  ResidentHomeScreen(
-                    onSeeHistory: () =>
-                        _viewModel.selectTab(ResidentTab.history),
-                  ),
+                  const ResidentHomeScreen(),
                   const IncidentHistoryScreen(),
                   NotificationsScreen(viewModel: _notifications),
                   const ProfileScreen(),

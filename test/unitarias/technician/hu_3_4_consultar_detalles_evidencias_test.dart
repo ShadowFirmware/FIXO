@@ -23,6 +23,7 @@ import 'assigned_incidents_fakes.dart';
 
 /// HU-3.4 Consultar detalles y evidencias de una incidencia.
 void main() {
+  _currentResident();
   _assignedIncidentDetailData();
   _assignedIncidentDetail();
 }
@@ -434,4 +435,84 @@ extension on AssignedIncident {
       residentEmail: residentEmail,
     );
   }
+}
+
+/// Residente actual cuando quien reportó ya no vive en la vivienda o se dio
+/// de baja.
+void _currentResident() {
+  test('PU-771 si la vivienda tiene otro residente, el técnico también lo ve '
+      'para contactarlo, y quien reportó aparece como dado de baja', () async {
+    final remote = FakeAssignedIncidentRemoteDataSource()
+      ..housings = {
+        'viv-4b': const Housing(
+          id: 'viv-4b',
+          type: HousingType.apartment,
+          number: '4B',
+          building: 'Torre A',
+          residentId: 'res-luis',
+        ),
+      }
+      ..contacts = {
+        'res-ana': (
+          name: 'Ana López',
+          phone: '7771112233',
+          email: 'ana@correo.com',
+          removed: true,
+        ),
+        'res-luis': (
+          name: 'Luis Gómez',
+          phone: '7779990000',
+          email: 'luis@correo.com',
+          removed: false,
+        ),
+      };
+    final repository = AssignedIncidentRepositoryImpl(remote: remote);
+
+    final next = repository.watchById('inc-1').first;
+    remote.detailController.add(assignedIncident(1));
+    final item = (await next)!;
+    expect(item.residentName, 'Ana López');
+    expect(item.residentRemoved, isTrue);
+    expect(item.hasOtherResident, isTrue);
+    expect(item.currentResidentName, 'Luis Gómez');
+    expect(item.currentResidentPhone, '7779990000');
+
+    final viewModel = AssignedIncidentDetailViewModel(
+      incidentId: 'inc-1',
+      initial: item,
+      session: AuthSession.withRepository(FakeAuthRepository())
+        ..start(TestUsers.technician),
+      repository: FakeAssignedIncidentRepository(),
+    );
+    addTearDown(viewModel.dispose);
+    expect(viewModel.residentName, 'Ana López (dado de baja)');
+    expect(viewModel.currentResidentName, 'Luis Gómez');
+    expect(viewModel.currentPhoneToCopy, '7779990000');
+
+    // Si sigue siendo el mismo residente, no se repite.
+    final same = FakeAssignedIncidentRemoteDataSource()
+      ..housings = {
+        'viv-4b': const Housing(
+          id: 'viv-4b',
+          type: HousingType.apartment,
+          number: '4B',
+          residentId: 'res-ana',
+        ),
+      }
+      ..contacts = {
+        'res-ana': (
+          name: 'Ana López',
+          phone: null,
+          email: null,
+          removed: false,
+        ),
+      };
+    final sameNext = AssignedIncidentRepositoryImpl(remote: same)
+        .watchById('inc-1')
+        .first;
+    same.detailController.add(assignedIncident(1));
+    final sameItem = (await sameNext)!;
+    expect(sameItem.hasOtherResident, isFalse);
+    expect(sameItem.residentRemoved, isFalse);
+  });
 }

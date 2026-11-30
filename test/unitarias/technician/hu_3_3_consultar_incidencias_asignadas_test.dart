@@ -38,6 +38,7 @@ void _assignedIncidentsData() {
             name: 'Ana López',
             phone: '7771112233',
             email: 'ana@correo.com',
+            removed: false,
           ),
         };
       repository = AssignedIncidentRepositoryImpl(remote: remote);
@@ -214,22 +215,15 @@ void _assignedIncidents() {
   tearDown(() => viewModel.dispose());
 
   group('ViewModel', () {
-    test('PU-521 carga las incidencias y las filtra por estado', () async {
+    test('PU-521 carga las incidencias asignadas', () async {
       expect(viewModel.state, AssignedIncidentsState.loading);
       expect(repository.requestedTechnicians, [technicianId]);
 
       repository.listController.add(items);
       await pumpEventQueue();
       expect(viewModel.state, AssignedIncidentsState.loaded);
-      expect(viewModel.countOf(null), 3);
-      expect(viewModel.countOf(IncidentStatus.assigned), 2);
-      expect(viewModel.countOf(IncidentStatus.inProgress), 1);
+      expect(viewModel.incidents, hasLength(3));
       expect(viewModel.emptyMessage, isNull);
-
-      viewModel.setStatusFilter(IncidentStatus.inProgress);
-      expect(viewModel.results.map((i) => i.incident.folio), [2]);
-      viewModel.setStatusFilter(null);
-      expect(viewModel.results, hasLength(3));
     });
 
     test('PU-522 la resuelta deja la lista y avisa cuando ya no hay '
@@ -238,11 +232,7 @@ void _assignedIncidents() {
         assignedItem(assignedIncident(1, status: IncidentStatus.inProgress)),
       ]);
       await pumpEventQueue();
-      viewModel.setStatusFilter(IncidentStatus.assigned);
-      expect(
-        viewModel.emptyMessage,
-        'No tienes incidencias en estado "Asignada".',
-      );
+      expect(viewModel.emptyMessage, isNull);
 
       // El técnico resuelve la incidencia.
       repository.listController.add([
@@ -269,6 +259,12 @@ void _assignedIncidents() {
     late List<Object?> opened;
 
     Future<void> pumpHome(WidgetTester tester) async {
+      // Pantalla de teléfono: el contenido empieza debajo de la barra
+      // superior, y la lista solo construye las tarjetas que se ven.
+      tester.view
+        ..physicalSize = const Size(800, 1400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       opened = [];
       await tester.pumpWidget(
         MaterialApp(
@@ -285,8 +281,8 @@ void _assignedIncidents() {
       );
     }
 
-    testWidgets('PU-524 muestra la información de cada incidencia y el '
-        'filtro por estado', (tester) async {
+    testWidgets('PU-524 muestra la información de cada incidencia, sin '
+        'filtros', (tester) async {
       await pumpHome(tester);
       repository.listController.add(items);
       await tester.pumpAndSettle();
@@ -301,15 +297,7 @@ void _assignedIncidents() {
         find.text('Llegada estimada: ${DateFormats.dateTime(arrival)}'),
         findsOneWidget,
       );
-      expect(find.text('Todas (3)'), findsOneWidget);
-      expect(find.text('Asignada (2)'), findsOneWidget);
-      expect(find.text('En proceso (1)'), findsOneWidget);
-
-      await tester.tap(find.byKey(const Key('assigned.status.en_proceso')));
-      await tester.pumpAndSettle();
-      expect(find.text('Fuga 2'), findsOneWidget);
-      expect(find.text('Fuga 1'), findsNothing);
-      expect(find.text('Fuga 3'), findsNothing);
+      expect(find.byType(ChoiceChip), findsNothing);
     });
 
     testWidgets('PU-525 abre el detalle de la incidencia', (tester) async {
@@ -333,18 +321,8 @@ void _assignedIncidents() {
         find.text(AssignedIncidentsViewModel.noIncidentsMessage),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('assigned.status.all')), findsNothing);
 
       repository.listController.add([items[1]]);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('assigned.status.asignada')));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('No tienes incidencias en estado "Asignada".'),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(const Key('assigned.showAll')));
       await tester.pumpAndSettle();
       expect(find.text('Fuga 2'), findsOneWidget);
     });

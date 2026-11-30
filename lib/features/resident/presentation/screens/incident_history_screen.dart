@@ -29,8 +29,10 @@ class _IncidentHistoryScreenState extends State<IncidentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // El padding del MediaQuery ya incluye el alto de ambas barras.
-    final padding = MediaQuery.paddingOf(context);
+    // Aquí, fuera del Scaffold, el MediaQuery no incluye la barra superior:
+    // se suma para que el contenido no quede debajo de ella. La barra
+    // inferior sí llega incluida.
+    final padding = FixoAppBar.bodyPaddingOf(context);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,

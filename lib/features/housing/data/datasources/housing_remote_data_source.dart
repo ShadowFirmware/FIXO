@@ -47,9 +47,10 @@ class HousingRemoteDataSource {
 
   /// Crea la vivienda y devuelve su ID.
   Future<String> create(HousingModel housing) async {
-    final doc = await _firestore
-        .collection(FirestoreCollections.housings)
-        .add({...housing.toFirestore(), 'creadoEn': DateTime.now()});
+    final doc = await _firestore.collection(FirestoreCollections.housings).add({
+      ...housing.toFirestore(),
+      'creadoEn': DateTime.now(),
+    });
     return doc.id;
   }
 
@@ -67,10 +68,9 @@ class HousingRemoteDataSource {
   }
 
   Future<void> setActive({required String id, required bool active}) async {
-    await _firestore
-        .collection(FirestoreCollections.housings)
-        .doc(id)
-        .update({'activa': active});
+    await _firestore.collection(FirestoreCollections.housings).doc(id).update({
+      'activa': active,
+    });
   }
 
   Future<void> assignResident({

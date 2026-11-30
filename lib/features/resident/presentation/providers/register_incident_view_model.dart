@@ -146,7 +146,13 @@ class RegisterIncidentViewModel extends ChangeNotifier {
 
   final List<EvidenceFile> _evidence = [];
   List<EvidenceFile> get evidence => List.unmodifiable(_evidence);
-  bool get canAddEvidence => _evidence.length < maxEvidence;
+  bool get canAddEvidence => _evidence.length < maxEvidence && !_preparing;
+
+  bool _preparing = false;
+
+  /// Se está preparando la evidencia elegida, por ejemplo comprimiendo un
+  /// video (puede tardar unos segundos).
+  bool get isPreparingEvidence => _preparing;
 
   /// Mensaje para mostrar si no se pudo agregar una evidencia.
   String? _evidenceMessage;
@@ -172,6 +178,8 @@ class RegisterIncidentViewModel extends ChangeNotifier {
 
     List<EvidenceFile> picked;
     try {
+      _preparing = true;
+      notifyListeners();
       picked = await pick();
     } on CameraPermissionDeniedException catch (e) {
       picked = const [];
@@ -180,6 +188,7 @@ class RegisterIncidentViewModel extends ChangeNotifier {
       picked = const [];
       _evidenceMessage = 'No se pudo abrir la cámara o la galería.';
     }
+    _preparing = false;
     if (_disposed) return;
 
     // Los archivos muy pesados tardarían mucho en subirse.

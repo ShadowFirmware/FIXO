@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../notifications/data/datasources/notification_remote_data_source.dart';
 import '../../domain/entities/incident.dart';
@@ -43,32 +44,34 @@ class IncidentRepositoryImpl implements IncidentRepository {
 
     try {
       final adminIds = await _notifications.activeAdminIds();
-      return await _remote.create(
-        id: id,
-        build: (folio) => IncidentModel(
-          id: id,
-          folio: folio,
-          title: data.title,
-          type: data.type,
-          description: data.description,
-          housingId: housingId,
-          createdBy: residentId,
-          // Toda incidencia empieza como pendiente de asignación.
-          status: IncidentStatus.pending,
-          evidenceBefore: urls,
-        ),
-        // El administrador recibe el aviso de que hay una incidencia
-        // pendiente de asignar.
-        alsoWrite: (transaction, incident) =>
-            _notifications.addNewIncidentNotices(
-              transaction,
-              adminIds: adminIds,
-              incidentId: incident.id,
-              reportNumber: incident.reportNumber,
-              title: incident.title,
-              typeLabel: incident.type.label,
+      return await _remote
+          .create(
+            id: id,
+            build: (folio) => IncidentModel(
+              id: id,
+              folio: folio,
+              title: data.title,
+              type: data.type,
+              description: data.description,
+              housingId: housingId,
+              createdBy: residentId,
+              // Toda incidencia empieza como pendiente de asignación.
+              status: IncidentStatus.pending,
+              evidenceBefore: urls,
             ),
-      );
+            // El administrador recibe el aviso de que hay una incidencia
+            // pendiente de asignar.
+            alsoWrite: (transaction, incident) =>
+                _notifications.addNewIncidentNotices(
+                  transaction,
+                  adminIds: adminIds,
+                  incidentId: incident.id,
+                  reportNumber: incident.reportNumber,
+                  title: incident.title,
+                  typeLabel: incident.type.label,
+                ),
+          )
+          .orTimeout();
     } on FirebaseException catch (e) {
       throw _failureFor(e);
     }
@@ -76,9 +79,10 @@ class IncidentRepositoryImpl implements IncidentRepository {
 
   @override
   Stream<Incident?> watchById(String id) {
-    return _remote.watchById(id).handleError((Object e) {
+    return _remote.watchById(id).orTimeout().handleError((Object e) {
       throw switch (e) {
-        FirebaseException(code: 'unavailable') => IncidentFailure.offline,
+        FirebaseException(code: 'unavailable' || 'deadline-exceeded') =>
+          IncidentFailure.offline,
         FirebaseException(code: 'permission-denied') =>
           IncidentFailure.accessDenied,
         _ => IncidentFailure.loadFailed,
@@ -88,9 +92,12 @@ class IncidentRepositoryImpl implements IncidentRepository {
 
   @override
   Stream<List<Incident>> watchByHousing(String housingId) {
-    return _remote.watchByHousing(housingId).handleError((Object e) {
+    return _remote.watchByHousing(housingId).orTimeout().handleError((
+      Object e,
+    ) {
       throw switch (e) {
-        FirebaseException(code: 'unavailable') => IncidentFailure.offline,
+        FirebaseException(code: 'unavailable' || 'deadline-exceeded') =>
+          IncidentFailure.offline,
         FirebaseException(code: 'permission-denied') =>
           IncidentFailure.historyAccessDenied,
         _ => IncidentFailure.historyLoadFailed,

@@ -8,7 +8,7 @@ class HousingFailure implements Exception {
     'Ya existe una vivienda con ese número en el mismo edificio o sección.',
   );
   static const network = HousingFailure(
-    'No hay conexión a internet. Inténtalo de nuevo.',
+    'No hay conexión a internet o está tardando demasiado. Inténtalo de nuevo.',
   );
   static const unknown = HousingFailure(
     'No se pudo completar la operación. Inténtalo de nuevo.',

@@ -177,11 +177,15 @@ void main() {
       expect(find.text('Usuarios'), findsOneWidget);
       expect(find.text('Ana López'), findsOneWidget);
       expect(find.text('Juan Pérez'), findsOneWidget);
-      expect(find.text('Todos (3)'), findsOneWidget);
+      // El conteo va debajo de los filtros, no en ellos.
+      expect(find.text('Todos'), findsOneWidget);
+      expect(find.text('Todos (3)'), findsNothing);
+      expect(find.text('3 usuarios'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('users.role.resident')));
       await tester.pumpAndSettle();
       expect(find.text('Juan Pérez'), findsNothing);
+      expect(find.textContaining('de 3 usuarios'), findsOneWidget);
 
       // En el teléfono el formulario es una pantalla completa.
       await openForm(tester);

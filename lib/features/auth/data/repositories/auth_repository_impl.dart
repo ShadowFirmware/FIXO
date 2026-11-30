@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/auth_failure.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -18,12 +19,16 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     try {
-      final uid = await _remote.signIn(email: email, password: password);
+      final uid = await _remote
+          .signIn(email: email, password: password)
+          .orTimeout();
       return await _loadProfile(uid);
     } on FirebaseAuthException catch (e) {
       throw _mapAuthException(e);
     } on FirebaseException catch (e) {
-      throw e.code == 'unavailable' ? AuthFailure.network : AuthFailure.unknown;
+      throw const {'unavailable', 'deadline-exceeded'}.contains(e.code)
+          ? AuthFailure.network
+          : AuthFailure.unknown;
     }
   }
 
@@ -35,10 +40,10 @@ class AuthRepositoryImpl implements AuthRepository {
       // La sesión guardada puede tener el correo anterior: se vuelve a leer
       // para aplicar el correo que se confirmó mientras la app estaba
       // cerrada.
-      await _remote.reloadCurrentEmail();
+      await _remote.reloadCurrentEmail().orTimeout();
     } on FirebaseAuthException catch (e) {
       if (_sessionEnded(e)) {
-        await _remote.signOut();
+        await _remote.signOut().orTimeout();
         return null;
       }
       // Sin conexión se entra con lo que ya se tiene.
@@ -56,7 +61,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<AppUser?> syncConfirmedEmail(String uid) async {
     final UserModel? user;
     try {
-      user = await _remote.fetchUser(uid);
+      user = await _remote.fetchUser(uid).orTimeout();
     } on Exception {
       return null;
     }
@@ -65,12 +70,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
     final String? email;
     try {
-      email = await _remote.reloadCurrentEmail();
+      email = await _remote.reloadCurrentEmail().orTimeout();
     } on FirebaseAuthException catch (e) {
       if (!_sessionEnded(e)) return null;
       // Firebase invalida la sesión al confirmarse el correo nuevo: se cierra
       // y se pide entrar con ese correo.
-      await _remote.signOut();
+      await _remote.signOut().orTimeout();
       throw AuthFailure.emailChanged(pending);
     } on Exception {
       return null;
@@ -78,7 +83,7 @@ class AuthRepositoryImpl implements AuthRepository {
     if (email?.toLowerCase() != pending) return null;
 
     try {
-      await _remote.confirmEmail(uid, pending);
+      await _remote.confirmEmail(uid, pending).orTimeout();
     } on Exception {
       // Se vuelve a intentar en la siguiente revisión o al iniciar sesión.
       return null;
@@ -96,24 +101,24 @@ class AuthRepositoryImpl implements AuthRepository {
   }.contains(e.code);
 
   @override
-  Future<void> signOut() => _remote.signOut();
+  Future<void> signOut() => _remote.signOut().orTimeout();
 
   /// Cierra la sesión de Firebase si la cuenta existe en Authentication pero
   /// no tiene un perfil válido en `usuarios` o no tiene acceso.
   Future<AppUser> _loadProfile(String uid) async {
     try {
-      final user = await _remote.fetchUser(uid);
+      final user = await _remote.fetchUser(uid).orTimeout();
       if (user == null) throw AuthFailure.notRegistered;
       _ensureCanAccess(user);
       return await _applyConfirmedEmail(await _reactivateIfExpired(user));
     } on FormatException {
-      await _remote.signOut();
+      await _remote.signOut().orTimeout();
       throw AuthFailure.notRegistered;
     } on AuthFailure {
-      await _remote.signOut();
+      await _remote.signOut().orTimeout();
       rethrow;
     } on FirebaseException {
-      await _remote.signOut();
+      await _remote.signOut().orTimeout();
       rethrow;
     }
   }
@@ -130,7 +135,7 @@ class AuthRepositoryImpl implements AuthRepository {
       // ahora que inició sesión. Si falla, se intenta en el siguiente inicio.
       if (!user.pendingEmailLinkSent) {
         try {
-          await _remote.sendEmailChangeLink(user.uid, pending);
+          await _remote.sendEmailChangeLink(user.uid, pending).orTimeout();
         } on Exception {
           return user;
         }
@@ -138,7 +143,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       return user;
     }
-    await _remote.confirmEmail(user.uid, pending);
+    await _remote.confirmEmail(user.uid, pending).orTimeout();
     return user.copyWithEmail(pending);
   }
 
@@ -148,8 +153,10 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserModel> _reactivateIfExpired(UserModel user) async {
     if (user.accountStatus != AccountStatus.suspended) return user;
     try {
-      if (!await _remote.reactivateExpiredSuspension(user.uid)) return user;
-      return await _remote.fetchUser(user.uid) ?? user;
+      if (!await _remote.reactivateExpiredSuspension(user.uid).orTimeout()) {
+        return user;
+      }
+      return await _remote.fetchUser(user.uid).orTimeout() ?? user;
     } on Exception {
       return user;
     }

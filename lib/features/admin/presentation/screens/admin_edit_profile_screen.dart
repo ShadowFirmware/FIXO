@@ -36,10 +36,10 @@ class _AdminEditProfileScreenState extends State<AdminEditProfileScreen> {
   }
 
   void _onEdited() => _viewModel.edit(
-        name: _nameController.text,
-        email: _emailController.text,
-        phone: _phoneController.text,
-      );
+    name: _nameController.text,
+    email: _emailController.text,
+    phone: _phoneController.text,
+  );
 
   @override
   void dispose() {
@@ -55,8 +55,7 @@ class _AdminEditProfileScreenState extends State<AdminEditProfileScreen> {
     required int currentLength,
     required bool isFocused,
     required int? maxLength,
-  }) =>
-      null;
+  }) => null;
 
   Future<bool> _confirmSave() async {
     if (!_viewModel.hasChanges || _viewModel.isSaving) {
@@ -135,9 +134,7 @@ class _AdminEditProfileScreenState extends State<AdminEditProfileScreen> {
       );
       return;
     }
-    messenger.showSnackBar(
-      SnackBar(content: Text(_viewModel.successMessage)),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(_viewModel.successMessage)));
     Navigator.pop(context);
   }
 
@@ -273,7 +270,9 @@ class _AdminEditProfileScreenState extends State<AdminEditProfileScreen> {
                               )
                             : const Icon(Icons.check_rounded),
                         label: Text(
-                          _viewModel.isSaving ? 'Guardando…' : 'Guardar cambios',
+                          _viewModel.isSaving
+                              ? 'Guardando…'
+                              : 'Guardar cambios',
                         ),
                       ),
                     ),

@@ -78,6 +78,11 @@ abstract final class ConductSanctionPlan {
       'estadoConducta': conductStatusFor(next).value,
     };
 
+    // Una cuenta dada de baja sigue dada de baja: el reporte cuenta como
+    // antecedente, pero no se suspende ni se deshabilita, porque eso la
+    // volvería a habilitar al terminar la suspensión o desde Usuarios.
+    if (isRemoved(user)) return update;
+
     if (disable) {
       update['estadoCuenta'] = AccountStatus.disabled.value;
       update['suspendidaHasta'] = null;
@@ -108,6 +113,10 @@ abstract final class ConductSanctionPlan {
 
     return update;
   }
+
+  /// `true` si la cuenta de [user] está dada de baja.
+  static bool isRemoved(Map<String, dynamic>? user) =>
+      user?['estadoCuenta'] == AccountStatus.removed.value;
 
   /// Aplica una suspensión temporal que estaba diferida por incidencias
   /// activas, cuando el técnico ya no tiene ninguna. Devuelve los cambios
@@ -169,6 +178,7 @@ abstract final class ConductSanctionPlan {
     required String reason,
     required DateTime now,
     DateTime? suspendedUntil,
+    bool accountRemoved = false,
   }) {
     final list = <Map<String, dynamic>>[];
     // Advertencia siempre.
@@ -180,6 +190,9 @@ abstract final class ConductSanctionPlan {
         reason: reason,
       ),
     );
+    // A una cuenta dada de baja no se le aplica la sanción (ver
+    // [userUpdate]), así que tampoco se le avisa de ella.
+    if (accountRemoved) return list;
     if (disablesAccount(validatedReports)) {
       list.add(
         NotificationNotices.accountDisabled(userId: userId, reportId: reportId),

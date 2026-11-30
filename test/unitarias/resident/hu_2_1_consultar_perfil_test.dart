@@ -14,6 +14,7 @@ import 'housing_fakes.dart';
 void main() {
   _profileViewModel();
   _housingLabel();
+  _conductStatus();
 }
 
 /// HU-2.1 Consultar perfil: datos del residente.
@@ -257,5 +258,43 @@ void _housingLabel() {
         throwsFormatException,
       );
     });
+  });
+}
+
+/// Estado de conducta en el perfil (HU-7.4), de solo lectura.
+void _conductStatus() {
+  test('PU-770 el perfil muestra el estado de conducta y los reportes '
+      'validados', () {
+    expect(ConductStatus.summary(null, 0), 'Bueno');
+    expect(
+      ConductStatus.summary(ConductStatus.good, 1),
+      'Bueno · 1 reporte validado',
+    );
+    expect(
+      ConductStatus.summary(ConductStatus.medium, 3),
+      'Medio · 3 reportes validados',
+    );
+    expect(ConductStatus.bad.label, 'Malo');
+
+    final session = AuthSession.withRepository(FakeAuthRepository())
+      ..start(
+        const AppUser(
+          uid: 'uid-residente',
+          name: 'María López Hernández',
+          email: 'maria@correo.com',
+          phone: '7771112233',
+          role: UserRole.resident,
+          accountStatus: AccountStatus.active,
+          conductStatus: ConductStatus.medium,
+          validatedReports: 2,
+          housingId: 'vivienda-4b',
+        ),
+      );
+    final viewModel = ProfileViewModel(
+      session: session,
+      housings: FakeHousingRepository(),
+    );
+    addTearDown(viewModel.dispose);
+    expect(viewModel.conductStatus, 'Medio · 2 reportes validados');
   });
 }

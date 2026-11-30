@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/adaptive_form.dart';
+import '../../../../shared/widgets/detail_section.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../incidents/presentation/widgets/evidence_gallery.dart';
+import '../../../incidents/presentation/widgets/incident_status_view.dart';
 import '../../../incidents/presentation/widgets/incident_type_style.dart';
 import '../../domain/entities/pending_incident.dart';
 import '../providers/pending_incidents_view_model.dart';
@@ -175,27 +177,58 @@ Future<void> showPendingIncidentDetail(
   final incident = pending.incident;
   return showAdaptiveForm<void>(
     context: context,
-    title: '${incident.reportNumber} · ${incident.title}',
+    title: 'Detalle de la incidencia',
+    backgroundColor: AppColors.surfaceAlt,
     builder: (context) => AdaptiveFormLayout(
       fields: [
-        _DetailRow('Tipo', incident.type.label),
-        _DetailRow('Estado', incident.status.label),
-        _DetailRow('Departamento', pending.housingLabel),
-        _DetailRow('Reportada por', pending.reporterName),
-        _DetailRow('Fecha de creación', formatCreatedAt(pending)),
-        _DetailRow(
-          'Detalles',
-          incident.description.trim().isEmpty
-              ? 'Sin registrar'
-              : incident.description,
+        DetailHeader(
+          number: incident.reportNumber,
+          title: incident.title,
+          badge: IncidentStatusBadge(status: incident.status),
         ),
-        const SizedBox(height: 8),
-        Text(
-          'Evidencias',
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(fontWeight: FontWeight.w700),
+        const SizedBox(height: 20),
+        DetailSection(
+          title: 'Información general',
+          children: [
+            DetailRow(
+              icon: Icons.category_outlined,
+              label: 'Tipo',
+              value: incident.type.label,
+            ),
+            DetailRow(
+              icon: Icons.apartment_rounded,
+              label: 'Departamento',
+              value: pending.housingLabel,
+            ),
+            DetailRow(
+              icon: Icons.person_outline_rounded,
+              label: 'Reportada por',
+              value: pending.reporterName,
+            ),
+            DetailRow(
+              icon: Icons.calendar_today_outlined,
+              label: 'Fecha de creación',
+              value: formatCreatedAt(pending),
+            ),
+            DetailRow(
+              icon: Icons.notes_rounded,
+              label: 'Detalles',
+              value: incident.description.trim().isEmpty
+                  ? 'Sin registrar'
+                  : incident.description,
+            ),
+          ],
         ),
-        EvidenceGallery(urls: incident.evidenceBefore),
+        const SizedBox(height: 20),
+        DetailSection(
+          title: 'Evidencias',
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: EvidenceGallery(urls: incident.evidenceBefore),
+            ),
+          ],
+        ),
       ],
       footer: actions == null
           ? OutlinedButton(
@@ -247,33 +280,6 @@ class _DetailActions extends StatelessWidget {
               label: const Text('Asignar'),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  const _DetailRow(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: textTheme.labelMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          Text(value, style: textTheme.bodyMedium),
         ],
       ),
     );

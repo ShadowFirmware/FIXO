@@ -138,6 +138,8 @@ class ConductReviewRemoteDataSource {
       // existe, y [validates] que tiene a quién sancionar.
       final sanctionedId = reportedIdTx!;
       final reportedUser = reportedDoc.data();
+      // Una cuenta dada de baja no se sanciona (ver ConductSanctionPlan).
+      final removed = ConductSanctionPlan.isRemoved(reportedUser);
 
       final now = DateTime.now();
       final userChanges = ConductSanctionPlan.userUpdate(
@@ -170,12 +172,14 @@ class ConductReviewRemoteDataSource {
         reason: reason,
         now: now,
         suspendedUntil: suspendedUntilDate,
+        accountRemoved: removed,
       );
       for (final notice in notices) {
         transaction.set(notifications.doc(), notice);
       }
 
-      if (ConductSanctionPlan.suspendsAccount(nextValidated) &&
+      if (!removed &&
+          ConductSanctionPlan.suspendsAccount(nextValidated) &&
           hasActiveIncidents &&
           reportedRole == UserRole.technician.value) {
         for (final adminId in adminIds) {

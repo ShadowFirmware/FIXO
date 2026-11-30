@@ -33,6 +33,22 @@ class FixoAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(_barHeight + _verticalMargin * 2);
 
+  /// Espacio que debe dejar el contenido de un `Scaffold` con
+  /// `extendBodyBehindAppBar` para no quedar debajo de la barra, leído desde
+  /// el `context` de la pantalla, es decir, desde fuera del `Scaffold`.
+  ///
+  /// Desde ahí `MediaQuery.paddingOf(context).top` solo trae la barra de
+  /// estado del teléfono, sin la altura de esta barra, y el contenido
+  /// quedaba tapado. Dentro del `Scaffold` ya viene sumada.
+  static EdgeInsets bodyPaddingOf(
+    BuildContext context, {
+    bool withSubtitle = false,
+  }) {
+    final padding = MediaQuery.paddingOf(context);
+    final bar = FixoAppBar(title: '', subtitle: withSubtitle ? '' : null);
+    return padding.copyWith(top: padding.top + bar.preferredSize.height);
+  }
+
   @override
   Widget build(BuildContext context) {
     final visible = BarsVisibilityScope.of(context);
@@ -193,15 +209,20 @@ class FixoAppBarAction extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.badge = '',
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
 
+  /// Número en la esquina, por ejemplo los mensajes nuevos del chat. Vacío
+  /// no muestra nada.
+  final String badge;
+
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
+    final button = Tooltip(
       message: tooltip,
       child: Material(
         color: AppColors.white.withValues(alpha: 0.15),
@@ -216,6 +237,38 @@ class FixoAppBarAction extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (badge.isEmpty) return button;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        Positioned(
+          top: -4,
+          right: -4,
+          child: IgnorePointer(
+            child: Container(
+              key: const Key('appBarAction.badge'),
+              constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              decoration: BoxDecoration(
+                color: AppColors.error,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.white, width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                badge,
+                style: const TextStyle(
+                  color: AppColors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

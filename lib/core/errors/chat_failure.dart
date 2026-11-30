@@ -9,7 +9,7 @@ class ChatFailure implements Exception {
     'No se pudieron cargar los mensajes. Inténtalo de nuevo.',
   );
   static const offline = ChatFailure(
-    'No hay conexión a internet. Revisa tu conexión e inténtalo de nuevo.',
+    'No hay conexión a internet o está tardando demasiado. Revisa tu conexión e inténtalo de nuevo.',
   );
   static const sendFailed = ChatFailure(
     'No se pudo enviar el mensaje. Inténtalo de nuevo.',

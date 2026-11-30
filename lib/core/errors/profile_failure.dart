@@ -5,7 +5,7 @@ class ProfileFailure implements Exception {
   final String message;
 
   static const network = ProfileFailure(
-    'No hay conexión a internet. Tus cambios no se guardaron.',
+    'No hay conexión a internet o está tardando demasiado. Tus cambios no se guardaron.',
   );
   static const permissionDenied = ProfileFailure(
     'No tienes permiso para modificar este perfil.',

@@ -11,9 +11,8 @@ import '../../domain/repositories/resident_admin_repository.dart';
 
 /// ViewModel para la gestión de residentes por parte del administrador.
 class ResidentAdminViewModel extends ChangeNotifier {
-  ResidentAdminViewModel({
-    ResidentAdminRepository? repository,
-  })  : _repository = repository ?? ResidentAdminRepositoryImpl();
+  ResidentAdminViewModel({ResidentAdminRepository? repository})
+    : _repository = repository ?? ResidentAdminRepositoryImpl();
 
   final ResidentAdminRepository _repository;
 
@@ -53,8 +52,9 @@ class ResidentAdminViewModel extends ChangeNotifier {
     try {
       _residents = await _repository.listResidents();
       _housings = await _repository.listHousings();
-      _availableHousings =
-          _housings.where((h) => h.active && h.residentId == null).toList();
+      _availableHousings = _housings
+          .where((h) => h.active && h.residentId == null)
+          .toList();
     } catch (e) {
       _errorMessage = e is AuthFailure || e is ProfileFailure
           ? e.toString()
@@ -75,7 +75,8 @@ class ResidentAdminViewModel extends ChangeNotifier {
     _errorMessage = null;
     _successMessage = null;
 
-    final invalid = Validators.name(name) ??
+    final invalid =
+        Validators.name(name) ??
         Validators.email(email) ??
         Validators.phone(phone) ??
         _validatePassword(password);
@@ -124,7 +125,8 @@ class ResidentAdminViewModel extends ChangeNotifier {
     _errorMessage = null;
     _successMessage = null;
 
-    final invalid = Validators.name(name) ??
+    final invalid =
+        Validators.name(name) ??
         Validators.email(email) ??
         Validators.phone(phone);
     if (invalid != null) {
@@ -159,7 +161,8 @@ class ResidentAdminViewModel extends ChangeNotifier {
 
   String? _validatePassword(String value) {
     if (value.isEmpty) return 'Ingresa una contraseña';
-    if (value.length < 8) return 'La contraseña debe tener al menos 8 caracteres';
+    if (value.length < 8)
+      return 'La contraseña debe tener al menos 8 caracteres';
     return null;
   }
 
@@ -199,8 +202,18 @@ class ResidentAdminViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       await _repository.enableResident(uid: resident.uid);
-      _successMessage = 'Residente habilitado correctamente.';
       await load();
+      // Si perdió su vivienda, se avisa para que se le asigne otra.
+      final lostHousing =
+          (resident.housingId?.isNotEmpty ?? false) &&
+          _residents.any(
+            (r) => r.uid == resident.uid && (r.housingId?.isEmpty ?? true),
+          );
+      _successMessage = lostHousing
+          ? 'Residente habilitado. Su vivienda ya no está disponible: '
+                'asígnale otra desde Modificar.'
+          : 'Residente habilitado correctamente.';
+      if (!_disposed) notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e is AuthFailure || e is ProfileFailure

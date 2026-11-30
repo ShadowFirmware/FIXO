@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/auth_failure.dart';
 import '../../../../core/errors/profile_failure.dart';
 import '../../../auth/domain/entities/app_user.dart';
@@ -13,22 +14,22 @@ class ResidentAdminRepositoryImpl implements ResidentAdminRepository {
   ResidentAdminRepositoryImpl({
     ResidentAdminRemoteDataSource? remote,
     HousingRepository? housings,
-  })  : _remote = remote ?? ResidentAdminRemoteDataSource(),
-        _housings = housings ?? HousingRepositoryImpl();
+  }) : _remote = remote ?? ResidentAdminRemoteDataSource(),
+       _housings = housings ?? HousingRepositoryImpl();
 
   final ResidentAdminRemoteDataSource _remote;
   final HousingRepository _housings;
 
   @override
   Future<List<Housing>> listAvailableHousings() =>
-      _remote.fetchAvailableHousings();
+      _remote.fetchAvailableHousings().orTimeout();
 
   @override
-  Future<List<Housing>> listHousings() => _remote.fetchHousings();
+  Future<List<Housing>> listHousings() => _remote.fetchHousings().orTimeout();
 
   @override
   Future<List<AppUser>> listResidents() async {
-    final models = await _remote.fetchResidents();
+    final models = await _remote.fetchResidents().orTimeout();
     return models.cast<AppUser>();
   }
 
@@ -42,7 +43,9 @@ class ResidentAdminRepositoryImpl implements ResidentAdminRepository {
   }) async {
     final normalizedEmail = email.trim().toLowerCase();
 
-    final existing = await _remote.fetchUserByEmail(normalizedEmail);
+    final existing = await _remote
+        .fetchUserByEmail(normalizedEmail)
+        .orTimeout();
     if (existing != null) {
       throw const ProfileFailure(
         'El correo electrónico ya está registrado por otro usuario.',
@@ -58,26 +61,32 @@ class ResidentAdminRepositoryImpl implements ResidentAdminRepository {
 
     String uid;
     try {
-      uid = await _remote.createUser(email: normalizedEmail, password: password);
+      uid = await _remote
+          .createUser(email: normalizedEmail, password: password)
+          .orTimeout();
     } on FirebaseAuthException catch (e) {
       throw _mapAuthException(e);
     } on FirebaseException catch (e) {
-      throw e.code == 'unavailable'
+      throw const {'unavailable', 'deadline-exceeded'}.contains(e.code)
           ? AuthFailure.network
           : AuthFailure.unknown;
     }
 
     try {
-      await _remote.createResidentProfile(
-        uid: uid,
-        name: name.trim(),
-        email: normalizedEmail,
-        phone: phone.trim(),
-        housingId: housingId,
-      );
-      await _remote.assignHousing(housingId: housingId, residentId: uid);
+      await _remote
+          .createResidentProfile(
+            uid: uid,
+            name: name.trim(),
+            email: normalizedEmail,
+            phone: phone.trim(),
+            housingId: housingId,
+          )
+          .orTimeout();
+      await _remote
+          .assignHousing(housingId: housingId, residentId: uid)
+          .orTimeout();
     } on FirebaseException catch (e) {
-      throw e.code == 'unavailable'
+      throw const {'unavailable', 'deadline-exceeded'}.contains(e.code)
           ? AuthFailure.network
           : AuthFailure.unknown;
     }
@@ -93,34 +102,48 @@ class ResidentAdminRepositoryImpl implements ResidentAdminRepository {
     String? previousHousingId,
   }) async {
     final normalizedEmail = email.trim().toLowerCase();
-    final existing = await _remote.fetchUserByEmail(normalizedEmail);
+    final existing = await _remote
+        .fetchUserByEmail(normalizedEmail)
+        .orTimeout();
     if (existing != null && existing.uid != uid) {
       throw const ProfileFailure(
         'El correo electr\u00f3nico ya est\u00e1 registrado por otro usuario.',
       );
     }
 
-    if (housingId != null && housingId.isNotEmpty && housingId != previousHousingId) {
+    if (housingId != null &&
+        housingId.isNotEmpty &&
+        housingId != previousHousingId) {
       final housing = await _housings.getById(housingId);
-      if (housing == null || !housing.active || (housing.residentId != null && housing.residentId != uid)) {
-        throw const ProfileFailure('La vivienda seleccionada no est\u00e1 disponible.');
+      if (housing == null ||
+          !housing.active ||
+          (housing.residentId != null && housing.residentId != uid)) {
+        throw const ProfileFailure(
+          'La vivienda seleccionada no est\u00e1 disponible.',
+        );
       }
       if (previousHousingId != null && previousHousingId.isNotEmpty) {
-        await _remote.unassignHousing(previousHousingId);
+        await _remote.unassignHousing(previousHousingId).orTimeout();
       }
-      await _remote.assignHousing(housingId: housingId, residentId: uid);
+      await _remote
+          .assignHousing(housingId: housingId, residentId: uid)
+          .orTimeout();
     }
 
     try {
-      await _remote.updateResidentProfile(
-        uid: uid,
-        name: name,
-        email: normalizedEmail,
-        phone: phone,
-        housingId: housingId,
-      );
+      await _remote
+          .updateResidentProfile(
+            uid: uid,
+            name: name,
+            email: normalizedEmail,
+            phone: phone,
+            housingId: housingId,
+          )
+          .orTimeout();
     } on FirebaseException catch (e) {
-      throw e.code == 'unavailable' ? AuthFailure.network : AuthFailure.unknown;
+      throw const {'unavailable', 'deadline-exceeded'}.contains(e.code)
+          ? AuthFailure.network
+          : AuthFailure.unknown;
     }
   }
 
@@ -130,45 +153,45 @@ class ResidentAdminRepositoryImpl implements ResidentAdminRepository {
   }) async {
     try {
       if (housingId != null && housingId.isNotEmpty) {
-        await _remote.unassignHousing(housingId);
+        await _remote.unassignHousing(housingId).orTimeout();
       }
-      await _remote.deactivateUser(uid);
+      await _remote.deactivateUser(uid).orTimeout();
     } on FirebaseException catch (e) {
-      throw e.code == 'unavailable' ? AuthFailure.network : AuthFailure.unknown;
+      throw const {'unavailable', 'deadline-exceeded'}.contains(e.code)
+          ? AuthFailure.network
+          : AuthFailure.unknown;
     }
   }
 
   @override
-  Future<void> deleteResident({
-    required String uid,
-    String? housingId,
-  }) => _deactivateResident(uid: uid, housingId: housingId);
+  Future<void> deleteResident({required String uid, String? housingId}) =>
+      _deactivateResident(uid: uid, housingId: housingId);
 
   @override
-  Future<void> removeResident({
-    required String uid,
-    String? housingId,
-  }) => _deactivateResident(uid: uid, housingId: housingId);
+  Future<void> removeResident({required String uid, String? housingId}) =>
+      _deactivateResident(uid: uid, housingId: housingId);
 
   @override
-  Future<void> deactivateResident({
-    required String uid,
-    String? housingId,
-  }) => _deactivateResident(uid: uid, housingId: housingId);
+  Future<void> deactivateResident({required String uid, String? housingId}) =>
+      _deactivateResident(uid: uid, housingId: housingId);
 
   Future<void> _activateResident({required String uid}) async {
     try {
-      await _remote.activateUser(uid);
+      await _remote.activateUser(uid).orTimeout();
     } on FirebaseException catch (e) {
-      throw e.code == 'unavailable' ? AuthFailure.network : AuthFailure.unknown;
+      throw const {'unavailable', 'deadline-exceeded'}.contains(e.code)
+          ? AuthFailure.network
+          : AuthFailure.unknown;
     }
   }
 
   @override
-  Future<void> enableResident({required String uid}) => _activateResident(uid: uid);
+  Future<void> enableResident({required String uid}) =>
+      _activateResident(uid: uid);
 
   @override
-  Future<void> activateResident({required String uid}) => _activateResident(uid: uid);
+  Future<void> activateResident({required String uid}) =>
+      _activateResident(uid: uid);
 
   AuthFailure _mapAuthException(FirebaseAuthException e) {
     switch (e.code) {

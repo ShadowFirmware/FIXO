@@ -21,9 +21,34 @@ import 'pending_incidents_fakes.dart';
 
 /// HU-7.4 Gestionar estado de conducta y sanciones.
 void main() {
+  _removedAccount();
   _reactivationAndReassignment();
 
   final now = DateTime(2026, 11, 25, 10);
+
+  test('Al habilitar a un residente se le vuelve a registrar en su vivienda '
+      'si sigue libre', () {
+    HousingRelink relink(Map<String, dynamic>? housing) =>
+        AccountActivationPlan.relink(uid: 'u1', housing: housing);
+
+    expect(
+      relink({'activa': true, 'residenteActivoId': null}),
+      HousingRelink.assign,
+    );
+    expect(
+      relink({'activa': true, 'residenteActivoId': 'u1'}),
+      HousingRelink.keep,
+    );
+    expect(
+      relink({'activa': true, 'residenteActivoId': 'u2'}),
+      HousingRelink.release,
+    );
+    expect(
+      relink({'activa': false, 'residenteActivoId': null}),
+      HousingRelink.release,
+    );
+    expect(relink(null), HousingRelink.release);
+  });
 
   group('ConductSanctionPlan', () {
     test('PU-740 estado de conducta según los reportes validados', () {
@@ -448,5 +473,48 @@ void _reactivationAndReassignment() {
     await tester.pumpAndSettle();
     expect(repository.reassigned, {'inc-1': 'tec-ana'});
     expect(find.text('Incidencia INC-0001 reasignada.'), findsOneWidget);
+  });
+}
+
+/// Reportes validados contra una cuenta dada de baja.
+void _removedAccount() {
+  final now = DateTime(2026, 11, 29, 10);
+
+  test('PU-772 una cuenta dada de baja sigue dada de baja: el reporte cuenta '
+      'como antecedente, pero no se suspende ni se deshabilita', () {
+    Map<String, dynamic> removed(int reports) => {
+      'rol': 'residente',
+      'estadoCuenta': 'baja',
+      'reportesValidados': reports,
+    };
+    expect(ConductSanctionPlan.isRemoved(removed(0)), isTrue);
+    expect(ConductSanctionPlan.isRemoved({'estadoCuenta': 'activa'}), isFalse);
+
+    // Segundo reporte: sin la cuenta dada de baja se suspendería 5 días.
+    final second = ConductSanctionPlan.userUpdate(
+      user: removed(1),
+      decision: ConductReportStatus.validated,
+      now: now,
+    );
+    expect(second, {'reportesValidados': 2, 'estadoConducta': 'medio'});
+
+    // Quinto: se deshabilitaría.
+    final fifth = ConductSanctionPlan.userUpdate(
+      user: removed(4),
+      decision: ConductReportStatus.validated,
+      now: now,
+    );
+    expect(fifth, {'reportesValidados': 5, 'estadoConducta': 'malo'});
+
+    // Solo la advertencia, sin avisos de suspensión ni de deshabilitación.
+    final notices = ConductSanctionPlan.notices(
+      userId: 'u1',
+      reportId: 'r1',
+      validatedReports: 5,
+      reason: 'Insultos',
+      now: now,
+      accountRemoved: true,
+    );
+    expect(notices.map((n) => n['tipo']), ['advertencia_conducta']);
   });
 }

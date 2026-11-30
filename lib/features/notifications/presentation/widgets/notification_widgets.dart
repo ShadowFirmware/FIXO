@@ -229,73 +229,88 @@ class NotificationsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final header = this.header;
-    if (header == null) return _content(padding);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            padding.left,
-            padding.top,
-            padding.right,
-            0,
-          ),
-          child: header,
-        ),
-        Expanded(child: _content(padding.copyWith(top: 12))),
-      ],
-    );
-  }
-
-  Widget _content(EdgeInsets padding) {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
         final vm = viewModel;
-        switch (vm.state) {
-          case NotificationsState.loading:
-            return const Center(child: CircularProgressIndicator());
-          case NotificationsState.error:
-            return NotificationsMessage(
-              icon: Icons.error_outline_rounded,
-              message: vm.errorMessage ?? '',
-              action: OutlinedButton.icon(
-                key: const Key('notifications.retry'),
-                onPressed: vm.load,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Reintentar'),
-              ),
-            );
-          case NotificationsState.ready when vm.notifications.isEmpty:
-            return const NotificationsMessage(
-              icon: Icons.notifications_none_rounded,
-              message: NotificationsViewModel.emptyMessage,
-            );
-          case NotificationsState.ready:
-            final notifications = vm.notifications;
-            return RefreshIndicator(
-              onRefresh: vm.refresh,
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                key: const Key('notifications.list'),
-                padding: padding,
-                itemCount: notifications.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final notification = notifications[index];
-                  return NotificationTile(
-                    key: ValueKey(notification.id),
-                    notification: notification,
-                    dateLabel: vm.dateLabel(notification),
-                    onTap: onOpen == null ? null : () => onOpen!(notification),
-                  );
-                },
-              ),
-            );
+        if (vm.state == NotificationsState.ready &&
+            vm.notifications.isNotEmpty) {
+          return _list();
         }
+        final header = this.header;
+        if (header == null) return _status();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                padding.left,
+                padding.top,
+                padding.right,
+                0,
+              ),
+              child: header,
+            ),
+            Expanded(child: _status()),
+          ],
+        );
       },
     );
+  }
+
+  /// Los avisos. [header] va dentro de la lista y se desplaza con ella: así
+  /// el contenido pasa por detrás de la barra superior en vez de cortarse
+  /// debajo del espacio que se le reserva.
+  Widget _list() {
+    final notifications = viewModel.notifications;
+    final first = header == null ? 0 : 1;
+    return RefreshIndicator(
+      onRefresh: viewModel.refresh,
+      edgeOffset: padding.top,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        key: const Key('notifications.list'),
+        padding: padding,
+        itemCount: notifications.length + first,
+        itemBuilder: (context, index) {
+          if (index < first) return header!;
+          final notification = notifications[index - first];
+          return Padding(
+            key: ValueKey(notification.id),
+            padding: EdgeInsets.only(top: index == 0 ? 0 : 10),
+            child: NotificationTile(
+              notification: notification,
+              dateLabel: viewModel.dateLabel(notification),
+              onTap: onOpen == null ? null : () => onOpen!(notification),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Cargando, error o sin avisos.
+  Widget _status() {
+    final vm = viewModel;
+    return switch (vm.state) {
+      NotificationsState.loading => const Center(
+        child: CircularProgressIndicator(),
+      ),
+      NotificationsState.error => NotificationsMessage(
+        icon: Icons.error_outline_rounded,
+        message: vm.errorMessage ?? '',
+        action: OutlinedButton.icon(
+          key: const Key('notifications.retry'),
+          onPressed: vm.load,
+          icon: const Icon(Icons.refresh_rounded),
+          label: const Text('Reintentar'),
+        ),
+      ),
+      NotificationsState.ready => const NotificationsMessage(
+        icon: Icons.notifications_none_rounded,
+        message: NotificationsViewModel.emptyMessage,
+      ),
+    };
   }
 }
 

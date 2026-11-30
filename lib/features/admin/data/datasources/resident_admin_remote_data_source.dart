@@ -162,14 +162,33 @@ class ResidentAdminRemoteDataSource {
     });
   }
 
-  /// Vuelve a habilitar al residente [uid] y, si su cuenta estaba
-  /// deshabilitada, le avisa en la misma transacción (HU-7.4).
+  /// Vuelve a habilitar al residente [uid], lo registra otra vez en su
+  /// vivienda (ver [AccountActivationPlan.relink]) y, si su cuenta estaba
+  /// deshabilitada, le avisa; todo en la misma transacción (HU-7.4).
   Future<void> activateUser(String uid) {
     final ref = _firestore.collection(FirestoreCollections.users).doc(uid);
     return _firestore.runTransaction((transaction) async {
       final user = (await transaction.get(ref)).data();
       final notice = AccountActivationPlan.notice(uid: uid, user: user);
-      transaction.update(ref, AccountActivationPlan.update(technician: false));
+      final housingId = user?['viviendaId'] as String?;
+      final housingRef = housingId == null || housingId.isEmpty
+          ? null
+          : _firestore.collection(FirestoreCollections.housings).doc(housingId);
+      // En una transacción las lecturas van antes que las escrituras.
+      final relink = housingRef == null
+          ? HousingRelink.keep
+          : AccountActivationPlan.relink(
+              uid: uid,
+              housing: (await transaction.get(housingRef)).data(),
+            );
+
+      transaction.update(ref, {
+        ...AccountActivationPlan.update(technician: false),
+        if (relink == HousingRelink.release) 'viviendaId': null,
+      });
+      if (relink == HousingRelink.assign) {
+        transaction.update(housingRef!, {'residenteActivoId': uid});
+      }
       if (notice != null) {
         transaction.set(
           _firestore.collection(FirestoreCollections.notifications).doc(),

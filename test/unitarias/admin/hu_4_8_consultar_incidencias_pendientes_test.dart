@@ -1,5 +1,4 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:fixo/app/routes/route_names.dart';
 import 'package:fixo/core/errors/incident_failure.dart';
 import 'package:fixo/core/theme/app_theme.dart';
 import 'package:fixo/features/admin/data/datasources/incident_admin_remote_data_source.dart';
@@ -7,7 +6,6 @@ import 'package:fixo/features/admin/data/repositories/incident_admin_repository_
 import 'package:fixo/features/admin/domain/entities/pending_incident.dart';
 import 'package:fixo/features/admin/presentation/providers/pending_incidents_view_model.dart';
 import 'package:fixo/features/admin/presentation/screens/admin_home_screen.dart';
-import 'package:fixo/features/admin/presentation/screens/admin_pending_incidents_screen.dart';
 import 'package:fixo/features/incidents/domain/entities/incident.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,13 +56,6 @@ void _pendingIncidentsViewModel() {
     await pumpEventQueue();
     expect(viewModel.isLoading, isFalse);
     expect(viewModel.all.map((p) => p.incident.folio), [1, 2, 3, 4]);
-  });
-
-  test('PU-417 el inicio muestra solo las 3 más antiguas', () async {
-    repository.controller.add(items);
-    await pumpEventQueue();
-    expect(viewModel.preview.map((p) => p.incident.folio), [1, 2, 3]);
-    expect(viewModel.hasMore, isTrue);
   });
 
   test('PU-418 filtra por tipo y al quitar el filtro vuelven todas', () async {
@@ -287,14 +278,7 @@ void _adminPendingIncidentsScreen() {
 
   tearDown(() => viewModel.dispose());
 
-  Widget app(Widget home) => MaterialApp(
-    theme: AppTheme.light,
-    home: home,
-    routes: {
-      RouteNames.adminPendingIncidents: (_) =>
-          const Scaffold(body: Text('Pantalla de reportes pendientes')),
-    },
-  );
+  Widget app(Widget home) => MaterialApp(theme: AppTheme.light, home: home);
 
   Future<void> emit(WidgetTester tester) async {
     repository.controller.add(items);
@@ -307,23 +291,19 @@ void _adminPendingIncidentsScreen() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('PU-433 inicio: muestra 3 pendientes y el botón "Ver más"', (
+  testWidgets('PU-433 inicio: muestra todas las pendientes, sin "Ver más"', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(app(AdminHomeScreen(viewModel: viewModel)));
     await emit(tester);
 
+    expect(find.text('Pendientes de asignación · 4'), findsOneWidget);
     expect(find.text('Incidencia 1'), findsOneWidget);
-    expect(find.text('Incidencia 3'), findsOneWidget);
-    expect(find.text('Incidencia 4'), findsNothing);
-
-    await tester.scrollUntilVisible(find.text('Ver más'), 200);
-    await tester.tap(find.text('Ver más'));
-    await tester.pumpAndSettle();
-    expect(find.text('Pantalla de reportes pendientes'), findsOneWidget);
+    expect(find.text('Incidencia 4'), findsOneWidget);
+    expect(find.text('Ver más'), findsNothing);
   });
 
   testWidgets('PU-434 inicio sin pendientes muestra el aviso', (tester) async {
@@ -335,9 +315,7 @@ void _adminPendingIncidentsScreen() {
 
   testWidgets('PU-435 tabla: columnas, datos y opciones', (tester) async {
     useDesktop(tester);
-    await tester.pumpWidget(
-      app(AdminPendingIncidentsScreen(viewModel: viewModel)),
-    );
+    await tester.pumpWidget(app(AdminHomeScreen(viewModel: viewModel)));
     await emit(tester);
 
     for (final column in [
@@ -365,9 +343,7 @@ void _adminPendingIncidentsScreen() {
 
   testWidgets('PU-436 filtro por tipo', (tester) async {
     useDesktop(tester);
-    await tester.pumpWidget(
-      app(AdminPendingIncidentsScreen(viewModel: viewModel)),
-    );
+    await tester.pumpWidget(app(AdminHomeScreen(viewModel: viewModel)));
     await emit(tester);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Luz'));
@@ -384,9 +360,7 @@ void _adminPendingIncidentsScreen() {
   });
 
   testWidgets('PU-437 rechazar exige motivo y confirmación', (tester) async {
-    await tester.pumpWidget(
-      app(AdminPendingIncidentsScreen(viewModel: viewModel)),
-    );
+    await tester.pumpWidget(app(AdminHomeScreen(viewModel: viewModel)));
     await emit(tester);
 
     await tester.tap(find.text('Rechazar').first);
@@ -412,9 +386,7 @@ void _adminPendingIncidentsScreen() {
   testWidgets('PU-438 sin técnicos disponibles se muestra el aviso', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      app(AdminPendingIncidentsScreen(viewModel: viewModel)),
-    );
+    await tester.pumpWidget(app(AdminHomeScreen(viewModel: viewModel)));
     await emit(tester);
 
     await tester.tap(find.text('Asignar').first);

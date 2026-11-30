@@ -1,6 +1,16 @@
 import 'package:fixo/core/theme/app_colors.dart';
 import 'package:fixo/core/theme/app_theme.dart';
+import 'package:fixo/core/services/app_permissions.dart';
 import 'package:fixo/core/utils/next_change.dart';
+import 'package:fixo/core/utils/timeouts.dart';
+import 'package:fixo/features/incidents/data/datasources/evidence_picker.dart';
+import 'package:fixo/shared/widgets/fixo_app_bar.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'dart:async';
+import 'dart:io';
+
 import 'package:fixo/features/auth/presentation/providers/auth_session.dart';
 import 'package:fixo/features/incidents/domain/entities/incident.dart';
 import 'package:fixo/features/notifications/presentation/providers/notifications_view_model.dart';
@@ -25,6 +35,7 @@ import '../technician/assigned_incidents_fakes.dart';
 /// legibles, formularios adaptados al dispositivo y avisos de datos que
 /// faltan.
 void main() {
+  _generalAdjustments();
   _pullToRefresh();
 
   testWidgets('PU-593 el filtro sin seleccionar tiene texto e ícono negros y '
@@ -289,4 +300,142 @@ void _pullToRefresh() {
     await tester.pumpAndSettle();
     expect(find.text('Otro'), findsOneWidget);
   });
+}
+
+/// Espacio bajo la barra superior, operaciones que tardan demasiado y videos
+/// comprimidos antes de subirse.
+void _generalAdjustments() {
+  testWidgets('PU-773 el contenido empieza debajo de la barra superior aunque '
+      'el espacio se calcule fuera del Scaffold', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1
+      ..padding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.reset);
+    late EdgeInsets outside;
+    late EdgeInsets outsideWithSubtitle;
+    late double inside;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            outside = FixoAppBar.bodyPaddingOf(context);
+            outsideWithSubtitle = FixoAppBar.bodyPaddingOf(
+              context,
+              withSubtitle: true,
+            );
+            return Scaffold(
+              extendBodyBehindAppBar: true,
+              appBar: const FixoAppBar(title: 'Historial'),
+              body: Builder(
+                builder: (inner) {
+                  inside = MediaQuery.paddingOf(inner).top;
+                  return const SizedBox();
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    final barBottom = tester.getBottomLeft(find.byType(FixoAppBar)).dy;
+    expect(outside.top, barBottom);
+    expect(outside.top, inside);
+    // Con subtítulo la barra es más alta.
+    expect(outsideWithSubtitle.top, greaterThan(outside.top));
+  });
+
+  test(
+    'PU-774 una operación que tarda demasiado avisa como falta de '
+    'conexión, y una consulta sale del error si después llegan datos',
+    () async {
+      await expectLater(
+        Future<void>.delayed(const Duration(milliseconds: 200))
+            .orTimeout(const Duration(milliseconds: 10)),
+        throwsA(
+          isA<FirebaseException>().having(
+            (e) => e.code,
+            'code',
+            'deadline-exceeded',
+          ),
+        ),
+      );
+      expect(await Future.value(1).orTimeout(), 1);
+
+      final source = StreamController<int>();
+      addTearDown(source.close);
+      final events = <Object>[];
+      final subscription = source.stream
+          .orTimeout(const Duration(milliseconds: 10))
+          .listen(events.add, onError: events.add);
+      addTearDown(subscription.cancel);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(events.single, isA<FirebaseException>());
+      source.add(5);
+      await pumpEventQueue();
+      expect(events.last, 5);
+    },
+  );
+
+  test('PU-775 los videos se comprimen antes de subirse; si no se puede, se '
+      'usa el original', () async {
+    final folder = Directory.systemTemp.createTempSync('fixo_video');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final original = File('${folder.path}/original.mp4')
+      ..writeAsBytesSync(List.filled(1000, 1));
+    final compressed = File('${folder.path}/comprimido.mp4')
+      ..writeAsBytesSync(List.filled(100, 1));
+
+    final picker = EvidencePicker(
+      picker: _VideoPicker(original.path),
+      permissions: const _AllowedPermissions(),
+      shrinker: _FakeShrinker(compressed.path),
+    );
+    final video = await picker.pickVideo(fromCamera: false);
+    expect(video?.path, compressed.path);
+    expect(video?.sizeBytes, 100);
+    expect(video?.isVideo, isTrue);
+
+    final fallback = await EvidencePicker(
+      picker: _VideoPicker(original.path),
+      permissions: const _AllowedPermissions(),
+      shrinker: const _FakeShrinker(null),
+    ).pickVideo(fromCamera: false);
+    expect(fallback?.path, original.path);
+    expect(fallback?.sizeBytes, 1000);
+  });
+}
+
+/// Galería que devuelve siempre el video [path].
+class _VideoPicker extends ImagePicker {
+  _VideoPicker(this.path);
+
+  final String path;
+
+  @override
+  Future<XFile?> pickVideo({
+    required ImageSource source,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    Duration? maxDuration,
+  }) async => XFile(path);
+}
+
+class _AllowedPermissions implements AppPermissions {
+  const _AllowedPermissions();
+
+  @override
+  Future<PermissionState> requestCamera() async => PermissionState.granted;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Compresión que devuelve [path], o `null` si "no se pudo".
+class _FakeShrinker implements VideoShrinker {
+  const _FakeShrinker(this.path);
+
+  final String? path;
+
+  @override
+  Future<String?> shrink(String original) async => path;
 }

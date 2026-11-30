@@ -72,6 +72,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
 
   Future<void> _view(AppUser user) {
     return showAdaptiveForm<void>(
+      backgroundColor: AppColors.surfaceAlt,
       context: context,
       title: 'Detalle del usuario',
       builder: (_) => UserDetails(
@@ -385,6 +386,15 @@ class _ToolbarState extends State<_Toolbar> {
               ],
             ),
           ),
+          if (vm.countLabel case final count?) ...[
+            const SizedBox(height: 8),
+            Text(
+              count,
+              key: const Key('users.count'),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
         ],
       ),
     );
@@ -396,7 +406,9 @@ class _ToolbarState extends State<_Toolbar> {
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         key: Key('users.role.${role?.name ?? 'all'}'),
-        label: Text('$label (${vm.countOf(role)})'),
+        // El conteo va debajo de los filtros, para que quepan en la
+        // pantalla del teléfono.
+        label: Text(label),
         selected: vm.roleFilter == role,
         onSelected: (_) => vm.setRoleFilter(role),
       ),

@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/conduct_report_failure.dart';
 import '../../../conduct_reports/domain/entities/conduct_report.dart';
 import '../../domain/repositories/conduct_review_repository.dart';
@@ -12,16 +13,15 @@ class ConductReviewRepositoryImpl implements ConductReviewRepository {
   final ConductReviewRemoteDataSource _remote;
 
   @override
-  Stream<List<ConductReport>> watchAll() => _remote.watchAll().handleError((
-    Object e,
-  ) {
-    throw switch (e) {
-      ConductReportFailure() => e,
-      FirebaseException(code: 'permission-denied') =>
-        ConductReportFailure.notAdmin,
-      _ => ConductReportFailure.reportsLoadFailed,
-    };
-  });
+  Stream<List<ConductReport>> watchAll() =>
+      _remote.watchAll().orTimeout().handleError((Object e) {
+        throw switch (e) {
+          ConductReportFailure() => e,
+          FirebaseException(code: 'permission-denied') =>
+            ConductReportFailure.notAdmin,
+          _ => ConductReportFailure.reportsLoadFailed,
+        };
+      });
 
   @override
   Future<void> review({
@@ -30,11 +30,13 @@ class ConductReviewRepositoryImpl implements ConductReviewRepository {
     required ConductReportStatus decision,
   }) async {
     try {
-      await _remote.review(
-        reportId: reportId,
-        reviewerId: reviewerId,
-        decision: decision,
-      );
+      await _remote
+          .review(
+            reportId: reportId,
+            reviewerId: reviewerId,
+            decision: decision,
+          )
+          .orTimeout();
     } catch (e) {
       throw switch (e) {
         ConductReportFailure() => e,

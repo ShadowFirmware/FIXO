@@ -5,6 +5,7 @@ import '../../../technician/domain/entities/technician_specialty.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../providers/admin_users_view_model.dart';
+import '../../../../shared/widgets/detail_section.dart';
 
 /// Textos para mostrar los estados de la cuenta y de conducta.
 extension AccountStatusLabel on AccountStatus {
@@ -19,14 +20,6 @@ extension AccountStatusLabel on AccountStatus {
     AccountStatus.active => AppColors.success,
     AccountStatus.suspended => AppColors.orange,
     AccountStatus.disabled || AccountStatus.removed => AppColors.error,
-  };
-}
-
-extension ConductStatusLabel on ConductStatus {
-  String get label => switch (this) {
-    ConductStatus.good => 'Bueno',
-    ConductStatus.medium => 'Medio',
-    ConductStatus.bad => 'Malo',
   };
 }
 
@@ -120,53 +113,52 @@ class UserDetails extends StatelessWidget {
       ),
     ];
     final textTheme = Theme.of(context).textTheme;
+    const contact = {
+      'Correo electrónico',
+      'Correo nuevo (sin confirmar)',
+      'Teléfono',
+    };
+
+    Widget section(String title, bool Function(String label) include) =>
+        DetailSection(
+          title: title,
+          children: [
+            for (final (icon, label, value) in rows)
+              if (include(label))
+                DetailRow(icon: icon, label: label, value: value),
+          ],
+        );
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Row(
+        Column(
           children: [
             CircleAvatar(
-              radius: 28,
+              radius: 36,
               backgroundColor: AppColors.primary.withValues(alpha: 0.12),
               child: Text(
                 initialsOf(user.name),
-                style: textTheme.titleMedium?.copyWith(
+                style: textTheme.titleLarge?.copyWith(
                   color: AppColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                user.name,
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            const SizedBox(height: 12),
+            Text(
+              user.name,
+              textAlign: TextAlign.center,
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        for (final (icon, label, value) in rows)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(icon, color: AppColors.primary),
-            title: Text(
-              label,
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            subtitle: Text(
-              value,
-              style: textTheme.bodyLarge?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
+        const SizedBox(height: 20),
+        section('Contacto', contact.contains),
+        const SizedBox(height: 20),
+        section('Cuenta', (label) => !contact.contains(label)),
       ],
     );
   }

@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/notification_failure.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notification_repository.dart';
@@ -14,6 +15,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
   @override
   Stream<List<AppNotification>> watchFor(String userId) => _remote
       .watchFor(userId)
+      .orTimeout()
       .handleError(
         (Object e) => throw _failureFor(
           e as FirebaseException,
@@ -25,7 +27,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
   @override
   Future<void> markRead(String id) async {
     try {
-      await _remote.markRead(id);
+      await _remote.markRead(id).orTimeout();
     } on FirebaseException catch (e) {
       throw _failureFor(e, NotificationFailure.updateFailed);
     }
@@ -35,7 +37,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
   Future<void> markAllRead(List<String> ids) async {
     if (ids.isEmpty) return;
     try {
-      await _remote.markAllRead(ids);
+      await _remote.markAllRead(ids).orTimeout();
     } on FirebaseException catch (e) {
       throw _failureFor(e, NotificationFailure.updateFailed);
     }

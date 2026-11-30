@@ -19,9 +19,6 @@ class PendingIncidentsViewModel extends ChangeNotifier {
   PendingIncidentsViewModel({IncidentAdminRepository? repository})
     : _repository = repository ?? IncidentAdminRepositoryImpl();
 
-  /// Cuántas se muestran en el inicio del administrador.
-  static const previewCount = 3;
-
   final IncidentAdminRepository _repository;
   StreamSubscription<List<PendingIncident>>? _subscription;
   bool _disposed = false;
@@ -50,11 +47,6 @@ class PendingIncidentsViewModel extends ChangeNotifier {
   List<PendingIncident> get incidents => _typeFilter == null
       ? _all
       : _all.where((p) => p.incident.type == _typeFilter).toList();
-
-  /// Las [previewCount] más antiguas, para el inicio.
-  List<PendingIncident> get preview => _all.take(previewCount).toList();
-
-  bool get hasMore => _all.length > previewCount;
 
   /// Vuelve a consultar las pendientes, sin dejar de mostrar las que ya se
   /// tienen. Se completa al llegar los datos o el error.

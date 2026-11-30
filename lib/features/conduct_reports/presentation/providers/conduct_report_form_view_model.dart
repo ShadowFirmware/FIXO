@@ -68,7 +68,14 @@ abstract class ConductReportFormViewModel extends ChangeNotifier {
 
   /// Fotos, videos o capturas del chat, opcionales.
   List<EvidenceFile> get evidence => List.unmodifiable(_evidence);
-  bool get canAddEvidence => _evidence.length < maxEvidence && !_saving;
+  bool get canAddEvidence =>
+      _evidence.length < maxEvidence && !_saving && !_preparing;
+
+  bool _preparing = false;
+
+  /// Se está preparando la evidencia elegida, por ejemplo comprimiendo un
+  /// video (puede tardar unos segundos).
+  bool get isPreparingEvidence => _preparing;
 
   /// Mensaje para mostrar si no se pudo agregar una evidencia.
   String? _evidenceMessage;
@@ -94,6 +101,8 @@ abstract class ConductReportFormViewModel extends ChangeNotifier {
 
     List<EvidenceFile> picked;
     try {
+      _preparing = true;
+      notifyListeners();
       picked = await pick();
     } on CameraPermissionDeniedException catch (e) {
       picked = const [];
@@ -102,6 +111,7 @@ abstract class ConductReportFormViewModel extends ChangeNotifier {
       picked = const [];
       _evidenceMessage = 'No se pudo abrir la cámara o la galería.';
     }
+    _preparing = false;
     if (_disposed) return;
 
     // Los archivos muy pesados tardarían mucho en subirse.

@@ -3,13 +3,19 @@ import 'package:flutter/material.dart';
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/providers/auth_session.dart';
+import 'admin_page.dart' show unreadBadgeLabel;
 
 /// Menú de hamburguesa del administrador en el teléfono. [currentRoute]
 /// marca la opción de la pantalla abierta; al tocarla solo se cierra.
 class AdminDrawer extends StatelessWidget {
-  const AdminDrawer({super.key, this.currentRoute});
+  const AdminDrawer({
+    super.key,
+    this.currentRoute,
+    this.unreadNotifications = 0,
+  });
 
   final String? currentRoute;
+  final int unreadNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +28,11 @@ class AdminDrawer extends StatelessWidget {
         ),
       ),
       child: SafeArea(
-        child: AdminNavigationPanel(currentRoute: currentRoute, inDrawer: true),
+        child: AdminNavigationPanel(
+          currentRoute: currentRoute,
+          inDrawer: true,
+          unreadNotifications: unreadNotifications,
+        ),
       ),
     );
   }
@@ -35,9 +45,13 @@ class AdminNavigationPanel extends StatelessWidget {
     super.key,
     required this.currentRoute,
     this.inDrawer = false,
+    this.unreadNotifications = 0,
   });
 
   final String? currentRoute;
+
+  /// Avisos sin leer, para la etiqueta de la sección Avisos.
+  final int unreadNotifications;
 
   /// Dentro del menú de hamburguesa, que se cierra al elegir una opción.
   final bool inDrawer;
@@ -107,6 +121,15 @@ class AdminNavigationPanel extends StatelessWidget {
                   key: Key('adminNav.${section.route}'),
                   leading: Icon(section.icon),
                   title: Text(section.label),
+                  trailing:
+                      section.route == RouteNames.adminNotifications &&
+                          unreadNotifications > 0
+                      ? Badge(
+                          key: const Key('adminNav.unread'),
+                          backgroundColor: AppColors.error,
+                          label: Text(unreadBadgeLabel(unreadNotifications)),
+                        )
+                      : null,
                   selected: currentRoute == section.route,
                   selectedColor: AppColors.primary,
                   selectedTileColor: AppColors.primary.withValues(alpha: 0.08),
@@ -158,11 +181,6 @@ class AdminSection {
       Icons.notifications_none_rounded,
       'Avisos',
       RouteNames.adminNotifications,
-    ),
-    AdminSection(
-      Icons.assignment_outlined,
-      'Reportes pendientes',
-      RouteNames.adminPendingIncidents,
     ),
     AdminSection(
       Icons.history_rounded,

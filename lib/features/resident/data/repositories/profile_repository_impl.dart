@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/profile_failure.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../datasources/profile_remote_data_source.dart';
@@ -17,12 +18,9 @@ class ProfileRepositoryImpl implements ProfileRepository {
     required String email,
     required String phone,
   }) => _translatingErrors(
-    () => _remote.updateContactInfo(
-      uid: uid,
-      name: name,
-      email: email,
-      phone: phone,
-    ),
+    () => _remote
+        .updateContactInfo(uid: uid, name: name, email: email, phone: phone)
+        .orTimeout(),
   );
 
   @override
@@ -30,7 +28,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
     required String uid,
     required String email,
   }) => _translatingErrors(
-    () => _remote.requestEmailChange(uid: uid, email: email),
+    () => _remote.requestEmailChange(uid: uid, email: email).orTimeout(),
   );
 
   /// Traduce los errores de Firestore y Authentication a [ProfileFailure].

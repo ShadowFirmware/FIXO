@@ -9,9 +9,8 @@ import '../../data/repositories/technician_admin_repository_impl.dart';
 import '../../domain/repositories/technician_admin_repository.dart';
 
 class TechnicianAdminViewModel extends ChangeNotifier {
-  TechnicianAdminViewModel({
-    TechnicianAdminRepository? repository,
-  })  : _repository = repository ?? TechnicianAdminRepositoryImpl();
+  TechnicianAdminViewModel({TechnicianAdminRepository? repository})
+    : _repository = repository ?? TechnicianAdminRepositoryImpl();
 
   final TechnicianAdminRepository _repository;
 
@@ -55,7 +54,8 @@ class TechnicianAdminViewModel extends ChangeNotifier {
     _errorMessage = null;
     _successMessage = null;
 
-    final invalid = Validators.name(name) ??
+    final invalid =
+        Validators.name(name) ??
         Validators.email(email) ??
         Validators.phone(phone) ??
         _validatePassword(password);
@@ -95,7 +95,8 @@ class TechnicianAdminViewModel extends ChangeNotifier {
 
   String? _validatePassword(String value) {
     if (value.isEmpty) return 'Ingresa una contraseña';
-    if (value.length < 8) return 'La contraseña debe tener al menos 8 caracteres';
+    if (value.length < 8)
+      return 'La contraseña debe tener al menos 8 caracteres';
     return null;
   }
 
@@ -109,7 +110,8 @@ class TechnicianAdminViewModel extends ChangeNotifier {
     _errorMessage = null;
     _successMessage = null;
 
-    final invalid = Validators.name(name) ??
+    final invalid =
+        Validators.name(name) ??
         Validators.email(email) ??
         Validators.phone(phone);
     if (invalid != null) {

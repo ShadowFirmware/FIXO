@@ -11,6 +11,10 @@ class AssignedIncident {
     this.housing,
     this.residentPhone,
     this.residentEmail,
+    this.residentRemoved = false,
+    this.currentResidentName,
+    this.currentResidentPhone,
+    this.currentResidentEmail,
   });
 
   final Incident incident;
@@ -28,6 +32,19 @@ class AssignedIncident {
   /// Teléfono y correo del residente, o `null` si no los tiene registrados.
   final String? residentPhone;
   final String? residentEmail;
+
+  /// La cuenta del residente que registró la incidencia está dada de baja.
+  final bool residentRemoved;
+
+  /// Residente activo de la vivienda, si ya no es quien registró la
+  /// incidencia (por ejemplo, porque aquel se dio de baja): es a quien hay
+  /// que contactar. `null` si es el mismo o la vivienda no tiene residente.
+  final String? currentResidentName;
+  final String? currentResidentPhone;
+  final String? currentResidentEmail;
+
+  /// La vivienda tiene otro residente distinto de quien reportó.
+  bool get hasOtherResident => currentResidentName != null;
 
   String get id => incident.id;
   IncidentStatus get status => incident.status;

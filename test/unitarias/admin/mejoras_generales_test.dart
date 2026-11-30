@@ -7,9 +7,14 @@ import 'package:fixo/features/admin/presentation/providers/technician_admin_view
 import 'package:fixo/features/admin/presentation/screens/admin_housings_screen.dart';
 import 'package:fixo/features/admin/presentation/screens/admin_users_screen.dart';
 import 'package:fixo/features/admin/presentation/widgets/admin_drawer.dart';
+import 'package:fixo/features/admin/presentation/widgets/admin_page.dart';
+import 'package:fixo/features/auth/presentation/providers/auth_session.dart';
+import 'package:fixo/features/notifications/presentation/providers/notifications_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../auth/fakes.dart';
+import '../notifications/notification_fakes.dart';
 import '../resident/housing_fakes.dart';
 import 'admin_users_fakes.dart';
 
@@ -19,7 +24,6 @@ import 'admin_users_fakes.dart';
 void main() {
   const sections = [
     'Inicio',
-    'Reportes pendientes',
     'Historial de incidencias',
     'Reportes de conducta',
     'Estadísticas',
@@ -104,5 +108,46 @@ void main() {
       find.byKey(const Key('adminNav.${RouteNames.adminUsers}')),
     );
     expect(current.selected, isTrue);
+  });
+
+  testWidgets('el menú indica cuántos avisos hay sin leer', (tester) async {
+    final repository = FakeNotificationRepository();
+    final notifications = NotificationsViewModel(
+      session: AuthSession.withRepository(FakeAuthRepository())
+        ..start(TestUsers.admin),
+      repository: repository,
+    );
+    addTearDown(() {
+      notifications.dispose();
+      repository.close();
+    });
+    await pump(
+      tester,
+      AdminPage(
+        currentRoute: RouteNames.adminHome,
+        title: 'Administrador',
+        notifications: notifications,
+        body: const SizedBox(),
+      ),
+      const Size(400, 900),
+    );
+    expect(find.byKey(const Key('appBarAction.badge')), findsNothing);
+
+    repository.controller.add([
+      notice('n1', userId: TestUsers.admin.uid),
+      notice('n2', userId: TestUsers.admin.uid),
+      notice('n3', userId: TestUsers.admin.uid, read: true),
+    ]);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('appBarAction.badge')), findsOneWidget);
+
+    await openMenu(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('adminNav.unread')),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
   });
 }

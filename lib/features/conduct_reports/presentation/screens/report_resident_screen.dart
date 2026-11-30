@@ -100,7 +100,7 @@ class _ReportResidentScreenState extends State<ReportResidentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final padding = MediaQuery.paddingOf(context);
+    final padding = FixoAppBar.bodyPaddingOf(context);
     final target = widget.target;
 
     return Scaffold(

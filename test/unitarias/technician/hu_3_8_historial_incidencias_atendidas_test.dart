@@ -69,7 +69,14 @@ void main() {
     test('PU-566 consulta en Firestore solo las resueltas del técnico y '
         'traduce los errores', () async {
       final remote = FakeAssignedIncidentRemoteDataSource()
-        ..contacts = {'res-ana': (name: 'Ana López', phone: null, email: null)};
+        ..contacts = {
+          'res-ana': (
+            name: 'Ana López',
+            phone: null,
+            email: null,
+            removed: false,
+          ),
+        };
       final repository = AssignedIncidentRepositoryImpl(remote: remote);
 
       final next = repository.watchResolved(technicianId).first;
