@@ -38,13 +38,29 @@ enum AccountStatus {
 
 /// Estado de conducta de residentes y técnicos (HU-7.4).
 enum ConductStatus {
-  good('bueno'),
-  medium('medio'),
-  bad('malo');
+  good('bueno', 'Bueno'),
+  medium('medio', 'Medio'),
+  bad('malo', 'Malo');
 
-  const ConductStatus(this.value);
+  const ConductStatus(this.value, this.label);
 
   final String value;
+
+  /// Texto que se muestra, por ejemplo "Bueno".
+  final String label;
+
+  /// Estado de conducta para mostrarlo en el perfil (HU-7.4), con los
+  /// reportes validados si hay alguno, por ejemplo "Medio · 2 reportes
+  /// validados". Sin estado guardado cuenta como Bueno: así empieza todo
+  /// residente y técnico.
+  static String summary(ConductStatus? status, int validatedReports) {
+    final label = (status ?? ConductStatus.good).label;
+    if (validatedReports <= 0) return label;
+    final reports = validatedReports == 1
+        ? '1 reporte validado'
+        : '$validatedReports reportes validados';
+    return '$label · $reports';
+  }
 
   static ConductStatus? fromValue(String? value) {
     for (final status in values) {

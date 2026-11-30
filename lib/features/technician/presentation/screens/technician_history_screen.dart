@@ -32,39 +32,45 @@ class _TechnicianHistoryScreenState extends State<TechnicianHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // El padding del MediaQuery ya incluye el alto de ambas barras.
-    final padding = MediaQuery.paddingOf(context);
+    // Aquí, fuera del Scaffold, el MediaQuery no incluye la barra superior:
+    // se suma para que el contenido no quede debajo de ella. La barra
+    // inferior sí llega incluida.
+    final padding = FixoAppBar.bodyPaddingOf(context);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       extendBodyBehindAppBar: true,
       appBar: const FixoAppBar(title: 'Historial'),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final vm = _viewModel;
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(20, padding.top + 16, 20, 0),
-                sliver: SliverToBoxAdapter(child: _Header(viewModel: vm)),
-              ),
-              // Los filtros solo tienen sentido si hay incidencias.
-              if (vm.state == ResolvedIncidentsState.loaded &&
-                  vm.incidents.isNotEmpty)
+      body: RefreshIndicator(
+        onRefresh: _viewModel.refresh,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            return CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: AttendedHistoryFilters(viewModel: vm),
-                  ),
+                  padding: EdgeInsets.fromLTRB(20, padding.top + 16, 20, 0),
+                  sliver: SliverToBoxAdapter(child: _Header(viewModel: vm)),
                 ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(20, 16, 20, padding.bottom + 24),
-                sliver: _results(vm),
-              ),
-            ],
-          );
-        },
+                // Los filtros solo tienen sentido si hay incidencias.
+                if (vm.state == ResolvedIncidentsState.loaded &&
+                    vm.incidents.isNotEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: AttendedHistoryFilters(viewModel: vm),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, padding.bottom + 24),
+                  sliver: _results(vm),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

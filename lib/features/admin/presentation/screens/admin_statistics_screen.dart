@@ -48,7 +48,10 @@ class _AdminStatisticsScreenState extends State<AdminStatisticsScreen> {
       subtitle: 'Incidencias por periodo',
       body: ListenableBuilder(
         listenable: _viewModel,
-        builder: (context, _) => _content(context),
+        builder: (context, _) => RefreshIndicator(
+          onRefresh: _viewModel.refresh,
+          child: _content(context),
+        ),
       ),
     );
   }
@@ -57,6 +60,7 @@ class _AdminStatisticsScreenState extends State<AdminStatisticsScreen> {
   /// aunque el periodo actual esté cargando o haya fallado.
   Widget _content(BuildContext context) {
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(12),
       children: [
         StatsPeriodSelector(viewModel: _viewModel),

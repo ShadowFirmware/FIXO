@@ -6,6 +6,7 @@ import '../../../../core/constants/firestore_collections.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../../../incidents/data/models/incident_model.dart';
 import '../../domain/entities/chat_access.dart';
+import '../../domain/entities/chat_unread.dart';
 import '../models/chat_message_model.dart';
 
 /// Acceso a Firestore para el chat de una incidencia (HU-5.1).
@@ -96,6 +97,69 @@ class ChatRemoteDataSource {
           .orderBy('fecha')
           .snapshots(includeMetadataChanges: true)
           .map((query) => _parse(incidentId, query));
+
+  /// Documento `incidencias/{id}/lecturas/{uid}` con la última vez que
+  /// [userId] abrió el chat de la incidencia.
+  DocumentReference<Map<String, dynamic>> _readMark(
+    String incidentId,
+    String userId,
+  ) => _firestore
+      .collection(FirestoreCollections.incidents)
+      .doc(incidentId)
+      .collection('lecturas')
+      .doc(userId);
+
+  /// Registra que [userId] acaba de ver el chat: los mensajes anteriores ya
+  /// no cuentan como nuevos.
+  Future<void> markRead({required String incidentId, required String userId}) =>
+      _readMark(
+        incidentId,
+        userId,
+      ).set({'fecha': FieldValue.serverTimestamp()});
+
+  /// Cuántos mensajes nuevos tiene [userId] en el chat de la incidencia, cada
+  /// vez que llega un mensaje o que lo abre (ver [ChatUnread]).
+  Stream<int> watchUnreadCount({
+    required String incidentId,
+    required String userId,
+  }) {
+    late final StreamController<int> controller;
+    StreamSubscription<Object?>? readSubscription;
+    StreamSubscription<Object?>? messagesSubscription;
+    DateTime? lastRead;
+    List<ChatMessageModel>? messages;
+    var readLoaded = false;
+
+    void emit() {
+      final current = messages;
+      if (current == null || !readLoaded) return;
+      controller.add(
+        ChatUnread.count(current, userId: userId, lastRead: lastRead),
+      );
+    }
+
+    controller = StreamController<int>(
+      onListen: () {
+        readSubscription = _readMark(incidentId, userId).snapshots().listen((
+          doc,
+        ) {
+          final date = doc.data()?['fecha'];
+          lastRead = date is Timestamp ? date.toDate() : lastRead;
+          readLoaded = true;
+          emit();
+        }, onError: controller.addError);
+        messagesSubscription = watchMessages(incidentId).listen((list) {
+          messages = list;
+          emit();
+        }, onError: controller.addError);
+      },
+      onCancel: () async {
+        await readSubscription?.cancel();
+        await messagesSubscription?.cancel();
+      },
+    );
+    return controller.stream;
+  }
 
   /// Guarda el mensaje de [authorId] en una transacción que antes revisa,
   /// con los datos actuales, que pueda usar el chat. Lanza

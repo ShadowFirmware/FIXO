@@ -6,6 +6,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/form_error_banner.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../housing/domain/entities/housing.dart';
+import '../../../technician/domain/entities/technician_specialty.dart';
 import '../providers/admin_users_view_model.dart';
 
 /// Formulario para registrar o editar un residente o un técnico (HU-4.3,
@@ -44,7 +45,12 @@ class _UserFormState extends State<UserForm> {
   late final _email = TextEditingController(text: _user?.email);
   late final _phone = TextEditingController(text: _user?.phone);
   late final _password = TextEditingController();
-  late final _specialty = TextEditingController(text: _user?.specialty);
+
+  /// Especialidades elegidas (HU-4.4 y HU-4.5). Las capturadas antes como
+  /// texto libre se traducen al catálogo.
+  late Set<TechnicianSpecialty> _specialties = TechnicianSpecialty.parse(
+    _user?.specialty,
+  ).toSet();
   late String? _housingId = _user?.housingId;
 
   bool _saving = false;
@@ -61,7 +67,6 @@ class _UserFormState extends State<UserForm> {
     _email.dispose();
     _phone.dispose();
     _password.dispose();
-    _specialty.dispose();
     super.dispose();
   }
 
@@ -76,8 +81,14 @@ class _UserFormState extends State<UserForm> {
         _email.text.trim().toLowerCase() != user.email.trim().toLowerCase() ||
         _phone.text.trim() != user.phone.trim() ||
         (_role == ManagedRole.resident && _housingId != user.housingId) ||
-        (_role == ManagedRole.technician &&
-            _specialty.text.trim() != (user.specialty ?? '').trim());
+        (_role == ManagedRole.technician && !_sameSpecialties(user));
+  }
+
+  /// Las especialidades elegidas son las que ya tenía [user].
+  bool _sameSpecialties(AppUser user) {
+    final saved = TechnicianSpecialty.parse(user.specialty).toSet();
+    return saved.length == _specialties.length &&
+        saved.containsAll(_specialties);
   }
 
   /// Pregunta con [title] y [message]; devuelve `true` si se confirma.
@@ -149,7 +160,7 @@ class _UserFormState extends State<UserForm> {
             phone: _phone.text.trim(),
             password: _password.text,
             housingId: _housingId ?? '',
-            specialty: _specialty.text.trim(),
+            specialty: TechnicianSpecialty.format(_specialties),
           )
         : await vm.update(
             _user!,
@@ -157,7 +168,7 @@ class _UserFormState extends State<UserForm> {
             email: _email.text.trim(),
             phone: _phone.text.trim(),
             housingId: _housingId ?? '',
-            specialty: _specialty.text.trim(),
+            specialty: TechnicianSpecialty.format(_specialties),
           );
     if (!mounted) return;
     if (ok) {
@@ -342,16 +353,62 @@ class _UserFormState extends State<UserForm> {
         ];
       case ManagedRole.technician:
         return [
-          TextFormField(
+          // Se eligen del catálogo para que no haya variantes como
+          // "Plomero" y "Plomería" (HU-4.4 y HU-4.5).
+          FormField<Set<TechnicianSpecialty>>(
             key: const Key('userForm.specialty'),
-            controller: _specialty,
-            enabled: !_saving,
-            textCapitalization: TextCapitalization.sentences,
-            validator: Validators.specialty,
-            decoration: const InputDecoration(
-              labelText: 'Especialidad',
-              hintText: 'Ej. Electricidad',
-              prefixIcon: Icon(Icons.handyman_outlined),
+            initialValue: _specialties,
+            validator: (_) => Validators.specialties(_specialties),
+            builder: (field) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Especialidades',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Elige una o varias. Se recomienda al técnico para las '
+                  'incidencias de esos tipos.',
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final specialty in TechnicianSpecialty.values)
+                      FilterChip(
+                        key: Key('userForm.specialty.${specialty.name}'),
+                        label: Text(specialty.label),
+                        selected: _specialties.contains(specialty),
+                        onSelected: _saving
+                            ? null
+                            : (selected) {
+                                setState(() {
+                                  _specialties = {..._specialties};
+                                  selected
+                                      ? _specialties.add(specialty)
+                                      : _specialties.remove(specialty);
+                                });
+                                field.didChange(_specialties);
+                              },
+                      ),
+                  ],
+                ),
+                if (field.errorText case final error?) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    error,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.error),
+                  ),
+                ],
+              ],
             ),
           ),
         ];

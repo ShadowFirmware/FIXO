@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../incidents/domain/entities/incident.dart';
@@ -17,9 +18,6 @@ import '../../domain/repositories/incident_admin_repository.dart';
 class PendingIncidentsViewModel extends ChangeNotifier {
   PendingIncidentsViewModel({IncidentAdminRepository? repository})
     : _repository = repository ?? IncidentAdminRepositoryImpl();
-
-  /// Cuántas se muestran en el inicio del administrador.
-  static const previewCount = 3;
 
   final IncidentAdminRepository _repository;
   StreamSubscription<List<PendingIncident>>? _subscription;
@@ -50,10 +48,15 @@ class PendingIncidentsViewModel extends ChangeNotifier {
       ? _all
       : _all.where((p) => p.incident.type == _typeFilter).toList();
 
-  /// Las [previewCount] más antiguas, para el inicio.
-  List<PendingIncident> get preview => _all.take(previewCount).toList();
-
-  bool get hasMore => _all.length > previewCount;
+  /// Vuelve a consultar las pendientes, sin dejar de mostrar las que ya se
+  /// tienen. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    _subscription?.cancel();
+    _subscription = null;
+    final changed = nextChange(this);
+    start();
+    return changed;
+  }
 
   void start() {
     if (_subscription != null) return;

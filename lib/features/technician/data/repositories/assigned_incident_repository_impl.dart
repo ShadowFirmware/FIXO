@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../housing/domain/entities/housing.dart';
 import '../../../incidents/data/datasources/evidence_storage_data_source.dart';
@@ -39,7 +40,8 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
         )
         .handleError((Object e) {
           throw switch (e) {
-            FirebaseException(code: 'unavailable') => IncidentFailure.offline,
+            FirebaseException(code: 'unavailable' || 'deadline-exceeded') =>
+              IncidentFailure.offline,
             FirebaseException(code: 'permission-denied') =>
               IncidentFailure.assignedAccessDenied,
             _ => IncidentFailure.assignedLoadFailed,
@@ -58,7 +60,8 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
         )
         .handleError((Object e) {
           throw switch (e) {
-            FirebaseException(code: 'unavailable') => IncidentFailure.offline,
+            FirebaseException(code: 'unavailable' || 'deadline-exceeded') =>
+              IncidentFailure.offline,
             FirebaseException(code: 'permission-denied') =>
               IncidentFailure.assignedAccessDenied,
             _ => IncidentFailure.technicianHistoryLoadFailed,
@@ -77,7 +80,8 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
         )
         .handleError((Object e) {
           throw switch (e) {
-            FirebaseException(code: 'unavailable') => IncidentFailure.offline,
+            FirebaseException(code: 'unavailable' || 'deadline-exceeded') =>
+              IncidentFailure.offline,
             FirebaseException(code: 'permission-denied') =>
               IncidentFailure.accessDenied,
             _ => IncidentFailure.loadFailed,
@@ -93,14 +97,16 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
     try {
       // Si no se pueden consultar los administradores, la atención
       // comienza de todos modos y solo se avisa al residente.
-      final adminIds = await _remote.activeAdminIds().catchError(
+      final adminIds = await _remote.activeAdminIds().orTimeout().catchError(
         (Object _) => const <String>[],
       );
-      await _remote.startAttention(
-        incidentId: incidentId,
-        technicianId: technicianId,
-        adminIds: adminIds,
-      );
+      await _remote
+          .startAttention(
+            incidentId: incidentId,
+            technicianId: technicianId,
+            adminIds: adminIds,
+          )
+          .orTimeout();
     } on NotAssignedToTechnicianException {
       throw IncidentFailure.notAssignedToYou;
     } on TechnicianCannotAttendException {
@@ -141,12 +147,14 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
     }
 
     try {
-      await _remote.registerSolution(
-        incidentId: incidentId,
-        technicianId: technicianId,
-        solution: solution,
-        evidenceUrls: urls,
-      );
+      await _remote
+          .registerSolution(
+            incidentId: incidentId,
+            technicianId: technicianId,
+            solution: solution,
+            evidenceUrls: urls,
+          )
+          .orTimeout();
     } on NotAssignedToTechnicianException {
       throw IncidentFailure.notAssignedToYou;
     } on TechnicianCannotAttendException {
@@ -174,14 +182,16 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
     try {
       // Si no se pueden consultar los administradores, se finaliza de todos
       // modos y solo se avisa al residente.
-      final adminIds = await _remote.activeAdminIds().catchError(
+      final adminIds = await _remote.activeAdminIds().orTimeout().catchError(
         (Object _) => const <String>[],
       );
-      await _remote.finalize(
-        incidentId: incidentId,
-        technicianId: technicianId,
-        adminIds: adminIds,
-      );
+      await _remote
+          .finalize(
+            incidentId: incidentId,
+            technicianId: technicianId,
+            adminIds: adminIds,
+          )
+          .orTimeout();
     } on NotAssignedToTechnicianException {
       throw IncidentFailure.notAssignedToYou;
     } on TechnicianCannotAttendException {
@@ -212,6 +222,13 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
         () => _contact(incident.createdBy),
       ),
     ).wait;
+    // Si la vivienda ya tiene otro residente (por ejemplo, porque quien
+    // reportó se dio de baja), el técnico también ve al actual para
+    // contactarlo.
+    final currentId = housing?.residentId?.trim() ?? '';
+    final current = currentId.isEmpty || currentId == incident.createdBy
+        ? null
+        : await _contacts.putIfAbsent(currentId, () => _contact(currentId));
     return AssignedIncident(
       incident: incident,
       housingLabel: _textOr(housing?.label) ?? _unknown,
@@ -219,12 +236,16 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
       residentName: resident.name,
       residentPhone: resident.phone,
       residentEmail: resident.email,
+      residentRemoved: resident.removed,
+      currentResidentName: current?.name,
+      currentResidentPhone: current?.phone,
+      currentResidentEmail: current?.email,
     );
   }
 
   Future<Housing?> _housing(String id) async {
     try {
-      return await _remote.housing(id);
+      return await _remote.housing(id).orTimeout();
     } catch (_) {
       return null;
     }
@@ -232,14 +253,15 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
 
   Future<_Contact> _contact(String uid) async {
     try {
-      final contact = await _remote.contact(uid);
+      final contact = await _remote.contact(uid).orTimeout();
       return (
         name: _textOr(contact?.name) ?? _unknown,
         phone: _textOr(contact?.phone),
         email: _textOr(contact?.email),
+        removed: contact?.removed ?? false,
       );
     } catch (_) {
-      return (name: _unknown, phone: null, email: null);
+      return (name: _unknown, phone: null, email: null, removed: false);
     }
   }
 
@@ -249,4 +271,4 @@ class AssignedIncidentRepositoryImpl implements AssignedIncidentRepository {
   }
 }
 
-typedef _Contact = ({String name, String? phone, String? email});
+typedef _Contact = ({String name, String? phone, String? email, bool removed});

@@ -182,7 +182,17 @@ class ChatViewModel extends ChangeNotifier {
       _state = ChatState.ready;
       _errorMessage = null;
       _notify();
+      // Con el chat abierto, lo que llega ya se está viendo.
+      _markRead();
     }, onError: _onError);
+  }
+
+  /// Los mensajes que ya se vieron dejan de contar como nuevos en el ícono
+  /// del chat.
+  void _markRead() {
+    final userId = _session.currentUser?.uid;
+    if (userId == null) return;
+    _repository.markRead(incidentId: incidentId, userId: userId);
   }
 
   bool _sending = false;
@@ -223,6 +233,8 @@ class ChatViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    // Lo último que se vio antes de salir tampoco cuenta como nuevo.
+    if (_state == ChatState.ready) _markRead();
     _disposed = true;
     _contextSubscription?.cancel();
     _subscription?.cancel();

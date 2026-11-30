@@ -226,10 +226,17 @@ class SolutionEvidencePicker extends StatelessWidget {
           onPressed: viewModel.canAddEvidence
               ? () => _showSources(context)
               : null,
-          icon: const Icon(Icons.add_a_photo_outlined),
+          icon: viewModel.isPreparingEvidence
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.add_a_photo_outlined),
           label: Text(
-            'Agregar evidencia (${evidence.length}/'
-            '${SolutionFormViewModel.maxEvidence})',
+            viewModel.isPreparingEvidence
+                ? 'Preparando evidencia…'
+                : 'Agregar evidencia (${evidence.length}/'
+                      '${SolutionFormViewModel.maxEvidence})',
           ),
         ),
         if (message != null) ...[

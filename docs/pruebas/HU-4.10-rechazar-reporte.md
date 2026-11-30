@@ -74,10 +74,10 @@ Las reglas del rechazo están en `RejectionPlan` y `RejectionRules`, que se prue
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/rejection_plan_test.dart test/unitarias/admin/reject_incident_test.dart
+flutter test test/unitarias/admin/hu_4_10_rechazar_reporte_test.dart
 ```
 
-### 7.1 Reglas y datos guardados — `rejection_plan_test.dart`
+### 7.1 Reglas y datos guardados — `hu_4_10_rechazar_reporte_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -85,7 +85,7 @@ flutter test test/unitarias/admin/rejection_plan_test.dart test/unitarias/admin/
 | PU-452 | T 4.10.5, T 4.10.6 | Datos de la incidencia | `estado: rechazada`, `comentarioRechazo`, `fechaRechazo` del servidor, `tecnicoId` y `horaEstimada` nulos, sin datos de chat |
 | PU-453 | T 4.10.6 | Aviso al residente | "Tu reporte "Puerta del elevador" fue rechazado. Motivo: Es del área común" |
 
-### 7.2 Validaciones, formulario y confirmación — `reject_incident_test.dart`
+### 7.2 Validaciones, formulario y confirmación — `hu_4_10_rechazar_reporte_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

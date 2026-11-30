@@ -124,7 +124,7 @@ class _RegisterIncidentScreenState extends State<RegisterIncidentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final padding = MediaQuery.paddingOf(context);
+    final padding = FixoAppBar.bodyPaddingOf(context);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
@@ -360,10 +360,17 @@ class _EvidenceSection extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
           ),
-          icon: const Icon(Icons.add_a_photo_outlined),
+          icon: viewModel.isPreparingEvidence
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.add_a_photo_outlined),
           label: Text(
-            'Agregar evidencia (${evidence.length}/'
-            '${RegisterIncidentViewModel.maxEvidence})',
+            viewModel.isPreparingEvidence
+                ? 'Preparando evidencia…'
+                : 'Agregar evidencia (${evidence.length}/'
+                      '${RegisterIncidentViewModel.maxEvidence})',
           ),
         ),
         if (message != null) ...[

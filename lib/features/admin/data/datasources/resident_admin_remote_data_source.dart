@@ -6,6 +6,7 @@ import '../../../../core/constants/firestore_collections.dart';
 import '../../../../firebase_options.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../../../housing/data/models/housing_model.dart';
+import '../models/account_activation_plan.dart';
 import '../models/email_change_plan.dart';
 
 /// Acceso a Firebase Authentication y Firestore para la gestión de residentes
@@ -14,8 +15,8 @@ class ResidentAdminRemoteDataSource {
   ResidentAdminRemoteDataSource({
     FirebaseFirestore? firestore,
     FirebaseAuth? secondaryAuth,
-  })  : _firestoreOverride = firestore,
-        _secondaryAuthOverride = secondaryAuth;
+  }) : _firestoreOverride = firestore,
+       _secondaryAuthOverride = secondaryAuth;
 
   final FirebaseFirestore? _firestoreOverride;
   final FirebaseAuth? _secondaryAuthOverride;
@@ -161,9 +162,39 @@ class ResidentAdminRemoteDataSource {
     });
   }
 
-  Future<void> activateUser(String uid) async {
-    await _firestore.collection(FirestoreCollections.users).doc(uid).update({
-      'estadoCuenta': 'activa',
+  /// Vuelve a habilitar al residente [uid], lo registra otra vez en su
+  /// vivienda (ver [AccountActivationPlan.relink]) y, si su cuenta estaba
+  /// deshabilitada, le avisa; todo en la misma transacción (HU-7.4).
+  Future<void> activateUser(String uid) {
+    final ref = _firestore.collection(FirestoreCollections.users).doc(uid);
+    return _firestore.runTransaction((transaction) async {
+      final user = (await transaction.get(ref)).data();
+      final notice = AccountActivationPlan.notice(uid: uid, user: user);
+      final housingId = user?['viviendaId'] as String?;
+      final housingRef = housingId == null || housingId.isEmpty
+          ? null
+          : _firestore.collection(FirestoreCollections.housings).doc(housingId);
+      // En una transacción las lecturas van antes que las escrituras.
+      final relink = housingRef == null
+          ? HousingRelink.keep
+          : AccountActivationPlan.relink(
+              uid: uid,
+              housing: (await transaction.get(housingRef)).data(),
+            );
+
+      transaction.update(ref, {
+        ...AccountActivationPlan.update(technician: false),
+        if (relink == HousingRelink.release) 'viviendaId': null,
+      });
+      if (relink == HousingRelink.assign) {
+        transaction.update(housingRef!, {'residenteActivoId': uid});
+      }
+      if (notice != null) {
+        transaction.set(
+          _firestore.collection(FirestoreCollections.notifications).doc(),
+          notice,
+        );
+      }
     });
   }
 }

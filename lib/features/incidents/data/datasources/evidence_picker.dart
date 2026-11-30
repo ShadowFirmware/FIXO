@@ -1,17 +1,52 @@
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:video_compress/video_compress.dart';
 
 import '../../../../core/services/app_permissions.dart';
 
 import '../../domain/entities/evidence_file.dart';
 
+/// Reduce el tamaño de un video antes de subirlo. Devuelve la ruta del video
+/// comprimido, o `null` si no se pudo comprimir (se usa el original).
+abstract interface class VideoShrinker {
+  Future<String?> shrink(String path);
+}
+
+/// Comprime los videos en el teléfono con calidad media: un video de un
+/// minuto en alta calidad puede pesar más de 100 MB, y así queda en unos
+/// cuantos MB, se sube más rápido y no rebasa el límite de Cloudinary.
+class DeviceVideoShrinker implements VideoShrinker {
+  const DeviceVideoShrinker();
+
+  @override
+  Future<String?> shrink(String path) async {
+    // En la web no hay compresión: se sube el video tal cual.
+    if (kIsWeb) return null;
+    try {
+      final info = await VideoCompress.compressVideo(
+        path,
+        quality: VideoQuality.MediumQuality,
+      );
+      return info?.path;
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 /// Abre la cámara o la galería para elegir evidencias.
 class EvidencePicker {
-  EvidencePicker({ImagePicker? picker, AppPermissions? permissions})
-    : _picker = picker ?? ImagePicker(),
-      _permissions = permissions ?? const DeviceAppPermissions();
+  EvidencePicker({
+    ImagePicker? picker,
+    AppPermissions? permissions,
+    VideoShrinker? shrinker,
+  }) : _picker = picker ?? ImagePicker(),
+       _permissions = permissions ?? const DeviceAppPermissions(),
+       _shrinker = shrinker ?? const DeviceVideoShrinker();
 
   final ImagePicker _picker;
   final AppPermissions _permissions;
+  final VideoShrinker _shrinker;
 
   /// Duración máxima de los videos grabados con la cámara.
   static const maxVideoDuration = Duration(minutes: 1);
@@ -35,14 +70,20 @@ class EvidencePicker {
     return [for (final p in photos) await _toEvidence(p, isVideo: false)];
   }
 
-  /// `null` si el residente cancela.
+  /// `null` si el residente cancela. El video se comprime antes de
+  /// devolverlo; si no se puede, se devuelve el original.
   Future<EvidenceFile?> pickVideo({required bool fromCamera}) async {
     if (fromCamera) await _ensureCamera();
     final video = await _picker.pickVideo(
       source: fromCamera ? ImageSource.camera : ImageSource.gallery,
       maxDuration: maxVideoDuration,
     );
-    return video == null ? null : _toEvidence(video, isVideo: true);
+    if (video == null) return null;
+    final compressed = await _shrinker.shrink(video.path);
+    return _toEvidence(
+      compressed == null ? video : XFile(compressed),
+      isVideo: true,
+    );
   }
 
   /// Pide el permiso de la cámara la primera vez que se usa. Lanza

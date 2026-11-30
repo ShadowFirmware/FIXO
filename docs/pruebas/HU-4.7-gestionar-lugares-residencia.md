@@ -51,7 +51,7 @@ Verificar que el administrador pueda consultar, registrar, modificar y marcar co
 
 | Tipo | Herramienta | Ubicación | Firebase |
 |---|---|---|---|
-| Unitarias y de widgets (PU) | `flutter_test` | `test/unitarias/admin/housing_admin_test.dart` | Simulado con fakes |
+| Unitarias y de widgets (PU) | `flutter_test` | `test/unitarias/admin/hu_4_7_gestionar_lugares_residencia_test.dart` | Simulado con fakes |
 | Manuales (PM) | App en emulador, teléfono o navegador | — | Proyecto real `fixo-a7763` |
 
 ## 5. Entorno
@@ -74,7 +74,7 @@ Verificar que el administrador pueda consultar, registrar, modificar y marcar co
 ## 7. Casos de prueba unitarios
 
 ```bash
-flutter test test/unitarias/admin/housing_admin_test.dart
+flutter test test/unitarias/admin/hu_4_7_gestionar_lugares_residencia_test.dart
 ```
 
 | ID | Caso | Resultado esperado |

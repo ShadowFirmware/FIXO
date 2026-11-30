@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../../app/routes/route_names.dart';
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/notification_failure.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../auth/domain/entities/app_user.dart';
@@ -64,6 +65,21 @@ class NotificationsViewModel extends ChangeNotifier {
       _notify();
       return;
     }
+    _subscribe(user);
+  }
+
+  /// Vuelve a consultar los avisos, sin dejar de mostrar los que ya se
+  /// tienen. Se completa al llegar los datos o el error.
+  Future<void> refresh() async {
+    final user = _session.currentUser;
+    if (user == null) return;
+    final changed = nextChange(this);
+    _subscription?.cancel();
+    _subscribe(user);
+    await changed;
+  }
+
+  void _subscribe(AppUser user) {
     final Stream<List<AppNotification>> stream;
     try {
       stream = _repository.watchFor(user.uid);
@@ -169,6 +185,13 @@ class NotificationsViewModel extends ChangeNotifier {
       return (RouteNames.adminConductReports, reportId);
     }
 
+    // HU-7.4: las incidencias activas de un técnico sancionado se reasignan
+    // desde el historial.
+    if (role == UserRole.admin &&
+        notification.type == NotificationType.technicianActiveIncidents) {
+      return (RouteNames.adminIncidentHistory, null);
+    }
+
     final incidentId = notification.incidentId;
     if (incidentId == null) return null;
     return switch (role) {
@@ -184,6 +207,17 @@ class NotificationsViewModel extends ChangeNotifier {
       null => null,
     };
   }
+
+  /// Texto del botón que lleva a [route] en la ventana del aviso, por ejemplo
+  /// "Ver incidencia".
+  static String destinationLabel(String route) => switch (route) {
+    RouteNames.incidentDetail ||
+    RouteNames.technicianIncidentDetail => 'Ver incidencia',
+    RouteNames.adminPendingIncidents => 'Ir a pendientes',
+    RouteNames.adminIncidentHistory => 'Ver historial',
+    RouteNames.adminConductReports => 'Revisar reporte',
+    _ => 'Abrir',
+  };
 
   /// Cuándo llegó [notification], por ejemplo "Hace 5 min" o
   /// "Ayer, 4:05 p. m.".

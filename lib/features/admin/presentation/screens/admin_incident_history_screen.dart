@@ -57,7 +57,12 @@ class _AdminIncidentHistoryScreenState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_viewModel.isExporting) const LinearProgressIndicator(),
-            Expanded(child: _content(context)),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _viewModel.refresh,
+                child: _content(context),
+              ),
+            ),
           ],
         ),
       ),
@@ -113,6 +118,7 @@ class _AdminIncidentHistoryScreenState
     final isMobile = MediaQuery.sizeOf(context).width < 900;
     if (isMobile) {
       return ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 12),
         itemCount: items.length + 1,
         separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -124,7 +130,11 @@ class _AdminIncidentHistoryScreenState
             child: HistoryIncidentCard(
               key: ValueKey(record.id),
               record: record,
-              onTap: () => showHistoryIncidentDetail(context, record),
+              onTap: () => showHistoryIncidentDetail(
+                context,
+                record,
+                viewModel: _viewModel,
+              ),
             ),
           );
         },
@@ -139,7 +149,11 @@ class _AdminIncidentHistoryScreenState
             padding: const EdgeInsets.all(12),
             child: HistoryIncidentTable(
               items: items,
-              onView: (record) => showHistoryIncidentDetail(context, record),
+              onView: (record) => showHistoryIncidentDetail(
+                context,
+                record,
+                viewModel: _viewModel,
+              ),
             ),
           ),
         ),

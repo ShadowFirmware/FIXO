@@ -69,7 +69,7 @@ Para ejecutarlos:
 flutter test test/unitarias/admin
 ```
 
-### 7.1 ViewModel del perfil de administrador — `admin_profile_view_model_test.dart`
+### 7.1 ViewModel del perfil de administrador — `hu_4_1_consultar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/utils/date_formats.dart';
+import '../../domain/entities/technician_specialty.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/providers/auth_session.dart';
 
@@ -12,6 +13,8 @@ class TechnicianProfileViewModel extends ChangeNotifier {
   TechnicianProfileViewModel({AuthSession? session})
     : _session = session ?? AuthSession.instance {
     _session.addListener(notifyListeners);
+    // Por si ya se confirmó el correo nuevo con la sesión abierta.
+    _session.syncConfirmedEmail();
   }
 
   static const _noData = 'Sin registrar';
@@ -23,7 +26,8 @@ class TechnicianProfileViewModel extends ChangeNotifier {
   String get name => _valueOrEmpty(_user?.name);
   String get email => _valueOrEmpty(_user?.email);
   String get phone => _valueOrEmpty(_user?.phone);
-  String get specialty => _valueOrEmpty(_user?.specialty);
+  String get specialty =>
+      _valueOrEmpty(TechnicianSpecialty.display(_user?.specialty));
 
   /// Iniciales para el avatar (máximo dos letras).
   String get initials {
@@ -45,6 +49,11 @@ class TechnicianProfileViewModel extends ChangeNotifier {
     AccountStatus.removed => 'Dada de baja',
     null => _noData,
   };
+
+  /// Estado de conducta y reportes validados (HU-7.4). Es de solo lectura:
+  /// solo cambia cuando el administrador valida un reporte.
+  String get conductStatus =>
+      ConductStatus.summary(_user?.conductStatus, _user?.validatedReports ?? 0);
 
   String get memberSince {
     final date = _user?.createdAt;

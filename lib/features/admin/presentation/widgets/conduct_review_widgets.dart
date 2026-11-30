@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../shared/widgets/adaptive_form.dart';
+import '../../../../shared/widgets/detail_section.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../conduct_reports/domain/entities/conduct_report.dart';
 import '../../../incidents/presentation/widgets/evidence_gallery.dart';
@@ -69,10 +70,8 @@ class ConductStatusChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             status.label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: status.color,
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: status.color, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -208,9 +207,8 @@ class _InfoLine extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -271,45 +269,89 @@ Future<void> showConductReportDetail(
 }) {
   return showAdaptiveForm<void>(
     context: context,
-    title: '${report.reportNumber} · ${report.reason.label}',
+    title: 'Reporte de conducta',
+    backgroundColor: AppColors.surfaceAlt,
     builder: (context) => AdaptiveFormLayout(
       fields: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ConductStatusChip(status: report.status),
+        DetailHeader(
+          number: report.reportNumber,
+          title: report.reason.label,
+          badge: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: ConductStatusChip(status: report.status),
+          ),
         ),
-        const SizedBox(height: 12),
-        _DetailRow('Identificador', report.reportNumber),
-        _DetailRow(
-          'Reportado por',
-          conductUserLabel(report.reporterName, report.reporterRole),
+        const SizedBox(height: 20),
+        DetailSection(
+          title: 'Involucrados',
+          children: [
+            DetailRow(
+              icon: Icons.outlined_flag_rounded,
+              label: 'Reportado por',
+              value: conductUserLabel(report.reporterName, report.reporterRole),
+            ),
+            DetailRow(
+              icon: Icons.person_outline_rounded,
+              label: 'Usuario reportado',
+              value: conductUserLabel(report.reportedName, report.reportedRole),
+            ),
+          ],
         ),
-        _DetailRow(
-          'Usuario reportado',
-          conductUserLabel(report.reportedName, report.reportedRole),
+        const SizedBox(height: 20),
+        DetailSection(
+          title: 'Lo ocurrido',
+          children: [
+            DetailRow(
+              icon: Icons.assignment_outlined,
+              label: 'Incidencia relacionada',
+              value: conductIncidentLabel(report),
+            ),
+            DetailRow(
+              icon: Icons.notes_rounded,
+              label: 'Descripción de lo ocurrido',
+              value: report.description.trim().isEmpty
+                  ? 'Sin registrar'
+                  : report.description,
+            ),
+            DetailRow(
+              icon: Icons.calendar_today_outlined,
+              label: 'Fecha',
+              value: conductDateLabel(report.createdAt),
+            ),
+          ],
         ),
-        _DetailRow('Incidencia relacionada', conductIncidentLabel(report)),
-        _DetailRow('Motivo', report.reason.label),
-        _DetailRow(
-          'Descripción de lo ocurrido',
-          report.description.trim().isEmpty
-              ? 'Sin registrar'
-              : report.description,
-        ),
-        _DetailRow('Fecha', conductDateLabel(report.createdAt)),
         if (!report.isPendingReview) ...[
-          _DetailRow('Fecha de revisión', conductDateLabel(report.reviewedAt)),
-          if ((report.reviewerName ?? '').trim().isNotEmpty)
-            _DetailRow('Revisado por', report.reviewerName!.trim()),
+          const SizedBox(height: 20),
+          DetailSection(
+            title: 'Revisión',
+            children: [
+              DetailRow(
+                icon: Icons.event_available_outlined,
+                label: 'Fecha de revisión',
+                value: conductDateLabel(report.reviewedAt),
+              ),
+              if ((report.reviewerName ?? '').trim().isNotEmpty)
+                DetailRow(
+                  icon: Icons.admin_panel_settings_outlined,
+                  label: 'Revisado por',
+                  value: report.reviewerName!.trim(),
+                ),
+            ],
+          ),
         ],
-        const SizedBox(height: 8),
-        Text(
-          'Evidencias',
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        const SizedBox(height: 20),
+        DetailSection(
+          title: 'Evidencias',
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: EvidenceGallery(urls: report.evidence),
+            ),
+          ],
         ),
-        EvidenceGallery(urls: report.evidence),
       ],
       footer: report.isPendingReview
           ? ConductReviewButtons(
@@ -329,33 +371,6 @@ Future<void> showConductReportDetail(
             ),
     ),
   );
-}
-
-class _DetailRow extends StatelessWidget {
-  const _DetailRow(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: textTheme.labelMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          Text(value, style: textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
 }
 
 /// Confirmación de Validar y Rechazar. Muestra el resultado en un

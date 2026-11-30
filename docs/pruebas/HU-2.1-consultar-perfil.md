@@ -44,7 +44,7 @@ Verificar que el residente pueda consultar su perfil con su nombre, correo, tel�
 
 | Tipo | Herramienta | Ubicación | Firebase |
 |---|---|---|---|
-| Unitarias (PU) | `flutter_test` | `test/unitarias/resident/profile_view_model_test.dart`, `test/unitarias/housing/housing_test.dart` | Simulado con fakes |
+| Unitarias (PU) | `flutter_test` | `test/unitarias/resident/hu_2_1_consultar_perfil_test.dart` | Simulado con fakes |
 | Manuales (PM) | App en emulador, teléfono o navegador | — | Proyecto real `fixo-a7763` |
 
 ## 5. Entorno
@@ -64,7 +64,7 @@ Verificar que el residente pueda consultar su perfil con su nombre, correo, tel�
 ## 7. Casos de prueba unitarios
 
 ```bash
-flutter test test/unitarias/resident/profile_view_model_test.dart test/unitarias/housing/housing_test.dart
+flutter test test/unitarias/resident/hu_2_1_consultar_perfil_test.dart
 ```
 
 | ID | Caso | Resultado esperado |
@@ -118,3 +118,19 @@ flutter test test/unitarias/resident/profile_view_model_test.dart test/unitarias
 | PM-05 | Aprobada | 09/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-06 | Aprobada | 09/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-07 | Aprobada | 09/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## Cambios posteriores — 29/11/2026: estado de conducta
+
+En la sección Cuenta del perfil se muestra el estado de conducta (HU 7.4), de solo lectura, con los reportes validados si hay alguno, por ejemplo "Medio · 2 reportes validados". Sin estado guardado se muestra "Bueno", que es como empieza todo usuario.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-770 | Estado de conducta | "Bueno" sin reportes; con reportes, el estado y cuántos se validaron |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-08 | Estado de conducta | Abrir el perfil de un usuario sin reportes y de otro con reportes validados | Se ve "Bueno" en el primero y el estado con el número de reportes en el segundo |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-08 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

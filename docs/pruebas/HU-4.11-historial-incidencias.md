@@ -73,10 +73,10 @@ Los filtros (`AdminHistoryFilter`) y el contenido del reporte (`HistoryReport`) 
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/admin_history_data_test.dart test/unitarias/admin/admin_incident_history_test.dart
+flutter test test/unitarias/admin/hu_4_11_historial_incidencias_test.dart
 ```
 
-### 7.1 Datos, filtros y reporte — `admin_history_data_test.dart`
+### 7.1 Datos, filtros y reporte — `hu_4_11_historial_incidencias_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -88,7 +88,7 @@ flutter test test/unitarias/admin/admin_history_data_test.dart test/unitarias/ad
 | PU-467 | T 4.11.7 | Encabezado del reporte | Lista los filtros aplicados (o "ninguno"), la fecha de generación y el nombre `historial-incidencias-AAAA-MM-DD.pdf` |
 | PU-468 | T 4.11.7 | Generar el PDF con guiones largos, comillas, "ñ" y emojis | Es un PDF válido; los caracteres que la fuente no tiene se cambian por su equivalente simple |
 
-### 7.2 ViewModel e interfaz — `admin_incident_history_test.dart`
+### 7.2 ViewModel e interfaz — `hu_4_11_historial_incidencias_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

@@ -86,10 +86,10 @@ Para simular los cambios de estado se editan estos campos de la incidencia en la
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/resident/incident_detail_view_model_test.dart test/unitarias/incidents
+flutter test test/unitarias/resident/hu_2_4_consultar_detalle_incidencia_test.dart test/unitarias/incidents
 ```
 
-### 7.1 Detalle por estado — `incident_detail_view_model_test.dart`
+### 7.1 Detalle por estado — `hu_2_4_consultar_detalle_incidencia_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -103,7 +103,7 @@ flutter test test/unitarias/resident/incident_detail_view_model_test.dart test/u
 | PU-86 | T 2.4.7 | Usuario técnico | Acceso denegado sin consultar Firestore |
 | PU-87 | T 2.4.2 | No existe o falla la carga | Estado "no encontrada" o mensaje de error de conexión |
 
-### 7.2 Datos y evidencias — `incident_model_test.dart` y `evidence_gallery_test.dart`
+### 7.2 Datos y evidencias — `hu_2_3_registrar_incidencia_test.dart` y `hu_2_4_consultar_detalle_incidencia_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

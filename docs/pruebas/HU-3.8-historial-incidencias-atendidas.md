@@ -66,7 +66,7 @@ Verificar que el técnico pueda consultar el historial de las incidencias que at
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/technician/attended_history_test.dart
+flutter test test/unitarias/technician/hu_3_8_historial_incidencias_atendidas_test.dart
 ```
 
 | ID | Tarea | Caso | Resultado esperado |

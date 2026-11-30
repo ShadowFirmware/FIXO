@@ -28,7 +28,12 @@ enum NotificationType {
   accountReactivated('cuenta_reactivada'),
 
   /// Al usuario: su cuenta se deshabilitó sin fecha de término.
-  accountDisabled('cuenta_deshabilitada');
+  accountDisabled('cuenta_deshabilitada'),
+
+  /// Al administrador: un técnico con una sanción pendiente tiene
+  /// incidencias activas que hay que reasignar (HU-7.4). `refId` es el UID
+  /// del técnico.
+  technicianActiveIncidents('tecnico_incidencias_activas');
 
   const NotificationType(this.value);
 

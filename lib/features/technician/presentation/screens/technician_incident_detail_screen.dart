@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/fixo_app_bar.dart';
+import '../../../communication/presentation/widgets/chat_app_bar_action.dart';
 import '../../../conduct_reports/presentation/widgets/resident_conduct_panel.dart';
 import '../../../resident/presentation/screens/incident_detail_screen.dart';
 import '../../domain/entities/assigned_incident.dart';
@@ -92,16 +93,7 @@ class _TechnicianIncidentDetailScreenState
         title: 'Detalle de la incidencia',
         actions: [
           // HU-5.1: chat con el residente o el técnico de la incidencia.
-          FixoAppBarAction(
-            key: const Key('detail.chat'),
-            icon: Icons.forum_outlined,
-            tooltip: 'Chat',
-            onPressed: () => Navigator.pushNamed(
-              context,
-              RouteNames.incidentChat,
-              arguments: widget.incidentId,
-            ),
-          ),
+          ChatAppBarAction(incidentId: widget.incidentId),
         ],
       ),
       bottomNavigationBar: ListenableBuilder(
@@ -166,8 +158,9 @@ class _TechnicianIncidentDetailScreenState
                   )
                 : null,
           ),
-          AssignedIncidentDetailState.loaded => _DetailBody(
-            viewModel: _viewModel,
+          AssignedIncidentDetailState.loaded => RefreshIndicator(
+            onRefresh: _viewModel.refresh,
+            child: _DetailBody(viewModel: _viewModel),
           ),
         },
       ),
@@ -340,6 +333,32 @@ class _DetailBody extends StatelessWidget {
             ),
           ],
         ),
+        // Si la vivienda ya tiene otro residente (por ejemplo, porque quien
+        // reportó se dio de baja), es a quien hay que contactar.
+        if (vm.currentResidentName case final current?)
+          DetailSection(
+            title: 'Residente actual',
+            children: [
+              DetailRow(
+                key: const Key('detail.currentResident'),
+                icon: Icons.person_pin_circle_outlined,
+                label: 'Vive ahora en la vivienda',
+                value: current,
+              ),
+              CopyableDetailRow(
+                icon: Icons.phone_outlined,
+                label: 'Teléfono',
+                value: vm.currentResidentPhone,
+                copyValue: vm.currentPhoneToCopy,
+                copiedMessage: 'Teléfono copiado',
+              ),
+              DetailRow(
+                icon: Icons.email_outlined,
+                label: 'Correo electrónico',
+                value: vm.currentResidentEmail,
+              ),
+            ],
+          ),
       ],
       // HU-7.2: al final de la vista y solo en incidencias resueltas.
       footer: [

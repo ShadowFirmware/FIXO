@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../incidents/domain/entities/incident.dart';
@@ -29,13 +30,13 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
         .asyncMap((incidents) async {
           final sorted = [...incidents]..sort(compareOldestFirst);
           return Future.wait([
-            for (final incident in sorted)
-              _withNames(incident),
+            for (final incident in sorted) _withNames(incident),
           ]);
         })
         .handleError((Object e) {
           throw switch (e) {
-            FirebaseException(code: 'unavailable') => IncidentFailure.offline,
+            FirebaseException(code: 'unavailable' || 'deadline-exceeded') =>
+              IncidentFailure.offline,
             FirebaseException(code: 'permission-denied') =>
               IncidentFailure.pendingAccessDenied,
             _ => IncidentFailure.pendingLoadFailed,
@@ -67,7 +68,8 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
         })
         .handleError((Object e) {
           throw switch (e) {
-            FirebaseException(code: 'unavailable') => IncidentFailure.offline,
+            FirebaseException(code: 'unavailable' || 'deadline-exceeded') =>
+              IncidentFailure.offline,
             FirebaseException(code: 'permission-denied') =>
               IncidentFailure.adminHistoryAccessDenied,
             _ => IncidentFailure.historyLoadFailed,
@@ -86,7 +88,8 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
         )
         .handleError((Object e) {
           throw switch (e) {
-            FirebaseException(code: 'unavailable') => IncidentFailure.offline,
+            FirebaseException(code: 'unavailable' || 'deadline-exceeded') =>
+              IncidentFailure.offline,
             FirebaseException(code: 'permission-denied') =>
               IncidentFailure.statsAccessDenied,
             _ => IncidentFailure.statsLoadFailed,
@@ -127,15 +130,17 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
     final results = await Future.wait([
       _housingLabels.putIfAbsent(
         incident.housingId,
-        () => _safe(() => _remote.housingLabel(incident.housingId)),
+        () => _safe(() => _remote.housingLabel(incident.housingId).orTimeout()),
       ),
       _userName(incident.createdBy),
     ]);
     return (results[0], results[1]);
   }
 
-  Future<String> _userName(String uid) =>
-      _userNames.putIfAbsent(uid, () => _safe(() => _remote.userName(uid)));
+  Future<String> _userName(String uid) => _userNames.putIfAbsent(
+    uid,
+    () => _safe(() => _remote.userName(uid).orTimeout()),
+  );
 
   static Future<String> _safe(Future<String?> Function() read) async {
     try {
@@ -149,7 +154,7 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
   @override
   Future<List<AppUser>> availableTechnicians() async {
     try {
-      return await _remote.availableTechnicians();
+      return await _remote.availableTechnicians().orTimeout();
     } on FirebaseException catch (e) {
       throw _failureFor(e);
     }
@@ -162,15 +167,35 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
     required DateTime estimatedTime,
   }) async {
     try {
-      await _remote.assign(
-        incidentId: incidentId,
-        technicianId: technicianId,
-        estimatedTime: estimatedTime,
-      );
+      await _remote
+          .assign(
+            incidentId: incidentId,
+            technicianId: technicianId,
+            estimatedTime: estimatedTime,
+          )
+          .orTimeout();
     } on IncidentRejectedException {
       throw IncidentFailure.alreadyRejected;
     } on IncidentNotPendingException {
       throw IncidentFailure.notPending;
+    } on TechnicianUnavailableException {
+      throw IncidentFailure.technicianUnavailable;
+    } on FirebaseException catch (e) {
+      throw _failureFor(e);
+    }
+  }
+
+  @override
+  Future<void> reassign({
+    required String incidentId,
+    required String technicianId,
+  }) async {
+    try {
+      await _remote
+          .reassign(incidentId: incidentId, newTechnicianId: technicianId)
+          .orTimeout();
+    } on IncidentNotPendingException {
+      throw IncidentFailure.notReassignable;
     } on TechnicianUnavailableException {
       throw IncidentFailure.technicianUnavailable;
     } on FirebaseException catch (e) {
@@ -187,7 +212,9 @@ class IncidentAdminRepositoryImpl implements IncidentAdminRepository {
     final invalid = RejectionRules.validate(comment);
     if (invalid != null) throw IncidentFailure(invalid);
     try {
-      await _remote.reject(incidentId: incidentId, comment: comment.trim());
+      await _remote
+          .reject(incidentId: incidentId, comment: comment.trim())
+          .orTimeout();
     } on IncidentNotPendingException {
       throw IncidentFailure.notPending;
     } on FirebaseException catch (e) {

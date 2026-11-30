@@ -15,8 +15,5 @@ abstract interface class ProfileRepository {
   /// que se confirma el enlace y se vuelve a iniciar sesión.
   ///
   /// Si falla lanza un `ProfileFailure`.
-  Future<void> requestEmailChange({
-    required String uid,
-    required String email,
-  });
+  Future<void> requestEmailChange({required String uid, required String email});
 }

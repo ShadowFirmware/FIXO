@@ -75,7 +75,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final padding = MediaQuery.paddingOf(context);
+    final padding = FixoAppBar.bodyPaddingOf(context);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
@@ -201,4 +201,3 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 }
-

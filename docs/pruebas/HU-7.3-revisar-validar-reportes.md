@@ -71,10 +71,10 @@ La consulta y la revisión viven en el módulo del administrador (`ConductReview
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/conduct_review_test.dart test/unitarias/admin/conduct_review_screen_test.dart
+flutter test test/unitarias/admin/hu_7_3_revisar_validar_reportes_test.dart
 ```
 
-### 7.1 Datos, reglas y ViewModel — `conduct_review_test.dart`
+### 7.1 Datos, reglas y ViewModel — `hu_7_3_revisar_validar_reportes_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -93,7 +93,7 @@ flutter test test/unitarias/admin/conduct_review_test.dart test/unitarias/admin/
 | PU-699 | Otro administrador lo validó y a esta sesión aún no le llega | La transacción lo rechaza y se muestra que ya fue revisado |
 | PU-700 | Sin conexión al validar; sin sesión | No se guarda, el reporte sigue pendiente y se muestra el mensaje |
 
-### 7.2 Pantalla — `conduct_review_screen_test.dart`
+### 7.2 Pantalla — `hu_7_3_revisar_validar_reportes_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -149,17 +149,17 @@ flutter test test/unitarias/admin/conduct_review_test.dart test/unitarias/admin/
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-01 | Pendiente | | | |
-| PM-02 | Pendiente | | | |
-| PM-03 | Pendiente | | | |
-| PM-04 | Pendiente | | | |
-| PM-05 | Pendiente | | | |
-| PM-06 | Pendiente | | | |
-| PM-07 | Pendiente | | | |
-| PM-08 | Pendiente | | | |
-| PM-09 | Pendiente | | | |
-| PM-10 | Pendiente | | | |
-| PM-11 | Pendiente | | | |
-| PM-12 | Pendiente | | | |
-| PM-13 | Pendiente | | | |
-| PM-14 | Pendiente | | | |
+| PM-01 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-02 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-03 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-04 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-05 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-06 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-07 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-08 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-09 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-10 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-11 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-12 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-13 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-14 | Aprobada | 27/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/routes/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/fixo_app_bar.dart';
+import '../../../communication/presentation/widgets/chat_app_bar_action.dart';
 import '../../../conduct_reports/presentation/widgets/technician_conduct_panel.dart';
 import '../../../incidents/domain/entities/incident.dart';
 import '../../../incidents/presentation/widgets/evidence_gallery.dart';
 import '../../../incidents/presentation/widgets/incident_status_view.dart';
 import '../providers/incident_detail_view_model.dart';
+import '../../../../shared/widgets/detail_section.dart';
+
+export '../../../../shared/widgets/detail_section.dart'
+    show DetailRow, DetailSection;
 
 /// HU-2.4 Consultar detalles de la incidencia.
 class IncidentDetailScreen extends StatefulWidget {
@@ -46,16 +50,7 @@ class _IncidentDetailScreenState extends State<IncidentDetailScreen> {
         title: 'Detalle de la incidencia',
         actions: [
           // HU-5.1: chat con el residente o el técnico de la incidencia.
-          FixoAppBarAction(
-            key: const Key('detail.chat'),
-            icon: Icons.forum_outlined,
-            tooltip: 'Chat',
-            onPressed: () => Navigator.pushNamed(
-              context,
-              RouteNames.incidentChat,
-              arguments: widget.incidentId,
-            ),
-          ),
+          ChatAppBarAction(incidentId: widget.incidentId),
         ],
       ),
       body: ListenableBuilder(
@@ -74,8 +69,9 @@ class _IncidentDetailScreenState extends State<IncidentDetailScreen> {
                 : Icons.error_outline_rounded,
             message: _viewModel.errorMessage!,
           ),
-          IncidentDetailState.loaded => _IncidentDetailBody(
-            viewModel: _viewModel,
+          IncidentDetailState.loaded => RefreshIndicator(
+            onRefresh: _viewModel.refresh,
+            child: _IncidentDetailBody(viewModel: _viewModel),
           ),
         },
       ),
@@ -94,6 +90,7 @@ class _IncidentDetailBody extends StatelessWidget {
     final padding = MediaQuery.paddingOf(context);
 
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         20,
         padding.top + 16,
@@ -325,119 +322,6 @@ class _SummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           IncidentStatusProgress(status: status),
-        ],
-      ),
-    );
-  }
-}
-
-/// Tarjeta blanca con título, como las secciones del perfil.
-class DetailSection extends StatelessWidget {
-  const DetailSection({super.key, required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            title.toUpperCase(),
-            style: textTheme.labelMedium?.copyWith(
-              color: AppColors.textSecondary,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.8,
-            ),
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.navy.withValues(alpha: 0.06),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) const Divider(height: 1),
-                children[i],
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Fila con ícono, etiqueta y valor.
-class DetailRow extends StatelessWidget {
-  const DetailRow({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, size: 20, color: AppColors.primary),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

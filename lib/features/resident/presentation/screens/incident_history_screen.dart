@@ -29,8 +29,10 @@ class _IncidentHistoryScreenState extends State<IncidentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // El padding del MediaQuery ya incluye el alto de ambas barras.
-    final padding = MediaQuery.paddingOf(context);
+    // Aquí, fuera del Scaffold, el MediaQuery no incluye la barra superior:
+    // se suma para que el contenido no quede debajo de ella. La barra
+    // inferior sí llega incluida.
+    final padding = FixoAppBar.bodyPaddingOf(context);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
@@ -38,86 +40,92 @@ class _IncidentHistoryScreenState extends State<IncidentHistoryScreen> {
       // toda la pantalla cuando las barras se ocultan al hacer scroll.
       extendBodyBehindAppBar: true,
       appBar: const FixoAppBar(title: 'Historial'),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final vm = _viewModel;
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(20, padding.top + 16, 20, 0),
-                sliver: SliverToBoxAdapter(
-                  child: _HistoryHeader(
-                    title: 'Incidencias de tu departamento',
-                    subtitle: vm.housing == null
-                        ? 'Consulta los reportes y su estado.'
-                        : 'Reportes de ${vm.housing}.',
-                  ),
-                ),
-              ),
-              // Los filtros solo tienen sentido si hay incidencias.
-              if (vm.state == IncidentHistoryState.loaded &&
-                  vm.incidents.isNotEmpty)
+      body: RefreshIndicator(
+        onRefresh: _viewModel.refresh,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            return CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  padding: EdgeInsets.fromLTRB(20, padding.top + 16, 20, 0),
                   sliver: SliverToBoxAdapter(
-                    child: IncidentHistoryFilters(viewModel: vm),
+                    child: _HistoryHeader(
+                      title: 'Incidencias de tu departamento',
+                      subtitle: vm.housing == null
+                          ? 'Consulta los reportes y su estado.'
+                          : 'Reportes de ${vm.housing}.',
+                    ),
                   ),
                 ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(20, 16, 20, padding.bottom + 24),
-                sliver: switch (vm.state) {
-                  IncidentHistoryState.loading => const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  IncidentHistoryState.error => SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: HistoryMessage(
-                      icon: Icons.error_outline_rounded,
-                      message: vm.errorMessage!,
+                // Los filtros solo tienen sentido si hay incidencias.
+                if (vm.state == IncidentHistoryState.loaded &&
+                    vm.incidents.isNotEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: IncidentHistoryFilters(viewModel: vm),
                     ),
                   ),
-                  IncidentHistoryState.loaded when vm.emptyMessage != null =>
-                    SliverFillRemaining(
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, padding.bottom + 24),
+                  sliver: switch (vm.state) {
+                    IncidentHistoryState.loading => const SliverFillRemaining(
                       hasScrollBody: false,
-                      child: vm.incidents.isEmpty
-                          ? HistoryMessage(
-                              icon: Icons.receipt_long_outlined,
-                              message: vm.emptyMessage!,
-                            )
-                          : HistoryMessage(
-                              icon: Icons.search_off_rounded,
-                              message: vm.emptyMessage!,
-                              action: OutlinedButton.icon(
-                                key: const Key('history.clearFilters'),
-                                onPressed: vm.clearFilters,
-                                icon: const Icon(Icons.filter_alt_off_outlined),
-                                label: const Text('Limpiar filtros'),
-                              ),
-                            ),
+                      child: Center(child: CircularProgressIndicator()),
                     ),
-                  IncidentHistoryState.loaded => SliverList.separated(
-                    itemCount: vm.results.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final incident = vm.results[index];
-                      return IncidentHistoryCard(
-                        key: ValueKey(incident.id),
-                        incident: incident,
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          RouteNames.incidentDetail,
-                          arguments: incident.id,
-                        ),
-                      );
-                    },
-                  ),
-                },
-              ),
-            ],
-          );
-        },
+                    IncidentHistoryState.error => SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: HistoryMessage(
+                        icon: Icons.error_outline_rounded,
+                        message: vm.errorMessage!,
+                      ),
+                    ),
+                    IncidentHistoryState.loaded when vm.emptyMessage != null =>
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: vm.incidents.isEmpty
+                            ? HistoryMessage(
+                                icon: Icons.receipt_long_outlined,
+                                message: vm.emptyMessage!,
+                              )
+                            : HistoryMessage(
+                                icon: Icons.search_off_rounded,
+                                message: vm.emptyMessage!,
+                                action: OutlinedButton.icon(
+                                  key: const Key('history.clearFilters'),
+                                  onPressed: vm.clearFilters,
+                                  icon: const Icon(
+                                    Icons.filter_alt_off_outlined,
+                                  ),
+                                  label: const Text('Limpiar filtros'),
+                                ),
+                              ),
+                      ),
+                    IncidentHistoryState.loaded => SliverList.separated(
+                      itemCount: vm.results.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final incident = vm.results[index];
+                        return IncidentHistoryCard(
+                          key: ValueKey(incident.id),
+                          incident: incident,
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            RouteNames.incidentDetail,
+                            arguments: incident.id,
+                          ),
+                        );
+                      },
+                    ),
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -16,7 +16,7 @@ class IncidentFailure implements Exception {
     'Solo los residentes pueden registrar incidencias.',
   );
   static const network = IncidentFailure(
-    'No hay conexión a internet. La incidencia no se registró.',
+    'No hay conexión a internet o está tardando demasiado. La incidencia no se registró.',
   );
   static const permissionDenied = IncidentFailure(
     'No tienes permiso para registrar incidencias.',
@@ -35,7 +35,7 @@ class IncidentFailure implements Exception {
     'No tienes permiso para consultar esta incidencia.',
   );
   static const offline = IncidentFailure(
-    'No hay conexión a internet. Revisa tu conexión e inténtalo de nuevo.',
+    'No hay conexión a internet o está tardando demasiado. Revisa tu conexión e inténtalo de nuevo.',
   );
 
   static const historyLoadFailed = IncidentFailure(
@@ -59,6 +59,10 @@ class IncidentFailure implements Exception {
   static const notPending = IncidentFailure(
     'La incidencia ya no está pendiente. Es posible que otro administrador '
     'la haya atendido.',
+  );
+  static const notReassignable = IncidentFailure(
+    'La incidencia ya no está Asignada ni En proceso, así que no se puede '
+    'reasignar.',
   );
   static const alreadyRejected = IncidentFailure(
     'La incidencia fue rechazada y ya no se puede asignar.',

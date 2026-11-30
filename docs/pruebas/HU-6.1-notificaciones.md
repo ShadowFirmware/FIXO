@@ -165,3 +165,23 @@ Las pruebas de las HU 3.5, 3.7, 4.9 y 4.10 siguen pasando: el contenido de sus a
 | PM-09 | Aprobada | 14/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-10 | Aprobada | 14/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-11 | Aprobada | 14/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## 11. Cambios posteriores — 28/11/2026: ventana del aviso
+
+Al tocar un aviso en la pestaña o sección "Avisos" se abre una ventana con su detalle (hoja desde abajo en el teléfono y ventana centrada en la web): tipo, título, mensaje completo y cuándo llegó. Se marca como leído al abrirla. Si el aviso lleva a otra pantalla, tiene un botón que dice a dónde ("Ver incidencia", "Ir a pendientes", "Ver historial" o "Revisar reporte"); si no, como los avisos de la cuenta, solo "Cerrar". Las notificaciones del teléfono no cambian: al tocarlas se abre directamente la pantalla.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-634 | Tocar un aviso del residente | Se abre su detalle y se marca como leído sin salir de la lista; "Cerrar" no abre nada; "Ver incidencia" abre la incidencia |
+| PU-637 | Tocar un aviso del administrador | El botón dice "Ir a pendientes" y abre los reportes pendientes |
+| PU-757 | Texto del botón, avisos de la cuenta y pantalla ancha | Cada destino tiene su texto; los avisos de la cuenta solo tienen "Cerrar"; en la web se abre como ventana centrada |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-12 | Ventana del aviso | Tocar un aviso de incidencia, cerrar la ventana, volver a tocarlo y pulsar el botón; tocar un aviso de la cuenta | La primera vez solo se ve el detalle y queda leído; con el botón se abre la pantalla; el de la cuenta solo se cierra |
+| PM-13 | Notificación del teléfono | Con FIXO en segundo plano, tocar la notificación de una asignación | Se abre directamente la incidencia, sin pasar por la ventana |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-12 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-13 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

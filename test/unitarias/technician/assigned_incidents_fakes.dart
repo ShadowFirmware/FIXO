@@ -172,7 +172,8 @@ class FakeAssignedIncidentRemoteDataSource
   final resolvedController = StreamController<List<IncidentModel>>.broadcast();
 
   Map<String, Housing> housings = {};
-  Map<String, ({String? name, String? phone, String? email})> contacts = {};
+  Map<String, ({String? name, String? phone, String? email, bool removed})>
+  contacts = {};
 
   /// Cuántas veces se consultó cada vivienda y cada usuario.
   final lookups = <String, int>{};
@@ -195,7 +196,7 @@ class FakeAssignedIncidentRemoteDataSource
   }
 
   @override
-  Future<({String? name, String? phone, String? email})?> contact(
+  Future<({String? name, String? phone, String? email, bool removed})?> contact(
     String uid,
   ) async {
     lookups.update(uid, (n) => n + 1, ifAbsent: () => 1);

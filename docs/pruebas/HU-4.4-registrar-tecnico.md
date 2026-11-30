@@ -45,7 +45,7 @@ Verificar que el administrador pueda registrar nuevos técnicos con sus datos b�
 
 | Tipo | Herramienta | Ubicación | Firebase |
 |---|---|---|---|
-| Unitarias y de widgets (PU) | `flutter_test` | `test/unitarias/admin/admin_users_test.dart` | Simulado con fakes |
+| Unitarias y de widgets (PU) | `flutter_test` | `test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart` | Simulado con fakes |
 | Manuales (PM) | App en emulador, teléfono o navegador | — | Proyecto real `fixo-a7763` |
 
 ## 5. Entorno
@@ -70,7 +70,7 @@ Verificar que el administrador pueda registrar nuevos técnicos con sus datos b�
 ## 7. Casos de prueba unitarios
 
 ```bash
-flutter test test/unitarias/admin/admin_users_test.dart
+flutter test test/unitarias/admin/hu_4_3_a_4_6_gestionar_usuarios_test.dart
 ```
 
 Son las mismas pruebas de la sección Usuarios que la HU 4.3 (PU-574 a PU-580). Las que tocan al técnico:
@@ -124,3 +124,21 @@ Son las mismas pruebas de la sección Usuarios que la HU 4.3 (PU-574 a PU-580). 
 | PM-07 | Aprobada | 01/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-08 | Aprobada | 01/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-09 | Aprobada | 01/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## 11. Cambios posteriores — 28/11/2026: especialidades del catálogo
+
+La especialidad ya no se escribe: se elige del catálogo, que usa los mismos nombres que los tipos de incidencia (Luz, Agua, Estructura y Otros, como el ejemplo de la HU 3.2). Un técnico puede tener varias. Se guardan en `especialidad` separadas por comas (por ejemplo "Luz, Agua"), y las capturadas antes como texto libre se traducen al leerse ("Plomero" o "Plomería" → Agua; "Electricista" → Luz). Si un texto anterior no se reconoce, se muestra tal cual y el administrador elige la especialidad al editar al técnico.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-755 | Catálogo, guardado y lectura de textos anteriores | Cuatro especialidades; se guardan en el orden del catálogo sin repetir; se reconocen las variantes anteriores; un texto no reconocido se muestra tal cual; hay que elegir al menos una |
+| PU-578 | Registrar sin elegir especialidad | "Elige al menos una especialidad" |
+| PU-579 | Registrar un técnico con Agua y Luz | Se guarda "Luz, Agua" |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-10 | Registrar con varias especialidades | Registrar un técnico eligiendo Agua y Luz; revisar `usuarios` en Firestore y la lista | `especialidad` es "Luz, Agua" y la lista muestra "Luz, Agua" |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-10 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

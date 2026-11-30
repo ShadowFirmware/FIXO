@@ -5,8 +5,6 @@ import '../../../auth/domain/entities/app_user.dart';
 import '../../../conduct_reports/data/models/conduct_report_model.dart';
 import '../../../conduct_reports/domain/entities/conduct_report.dart';
 import '../../../incidents/domain/entities/incident.dart';
-import '../../../notifications/data/models/notification_model.dart';
-import '../../../notifications/domain/entities/app_notification.dart';
 import '../models/conduct_review_plan.dart';
 import '../models/conduct_sanction_plan.dart';
 
@@ -59,8 +57,9 @@ class ConductReviewRemoteDataSource {
     final users = _firestore.collection(FirestoreCollections.users);
     final reviewerRef = users.doc(reviewerId);
     final incidents = _firestore.collection(FirestoreCollections.incidents);
-    final notifications =
-        _firestore.collection(FirestoreCollections.notifications);
+    final notifications = _firestore.collection(
+      FirestoreCollections.notifications,
+    );
 
     // Lecturas previas fuera de la transacción para poder consultar
     // incidencias activas y administradores.
@@ -102,11 +101,26 @@ class ConductReviewRemoteDataSource {
     }
 
     await _firestore.runTransaction((transaction) async {
+      // Firestore exige que todas las lecturas de la transacción vayan antes
+      // de cualquier escritura. Si el perfil del reportado se leyera después
+      // de marcar el reporte, la transacción fallaría y no se podría validar
+      // ningún reporte (rechazar sí funcionaba porque no lo lee).
       final reportDoc = await transaction.get(reportRef);
       final reviewerDoc = await transaction.get(reviewerRef);
+      final reportData = reportDoc.data();
+      final reportedIdTx = reportData?['reportadoId'] as String?;
+      final validates =
+          decision == ConductReportStatus.validated &&
+          reportedIdTx != null &&
+          reportedIdTx.isNotEmpty;
+      final reportedRef = validates ? users.doc(reportedIdTx) : null;
+      final reportedDoc = reportedRef == null
+          ? null
+          : await transaction.get(reportedRef);
+
       final reviewer = reviewerDoc.data();
       ConductReviewPlan.validate(
-        report: reportDoc.data(),
+        report: reportData,
         reviewer: reviewer,
         decision: decision,
       );
@@ -119,15 +133,13 @@ class ConductReviewRemoteDataSource {
         ),
       );
 
-      if (decision != ConductReportStatus.validated) return;
-
-      final reportData = reportDoc.data()!;
-      final reportedIdTx = reportData['reportadoId'] as String?;
-      if (reportedIdTx == null || reportedIdTx.isEmpty) return;
-
-      final reportedRef = users.doc(reportedIdTx);
-      final reportedDoc = await transaction.get(reportedRef);
+      if (reportedRef == null || reportedDoc == null) return;
+      // Si se valida, ConductReviewPlan.validate ya revisó que el reporte
+      // existe, y [validates] que tiene a quién sancionar.
+      final sanctionedId = reportedIdTx!;
       final reportedUser = reportedDoc.data();
+      // Una cuenta dada de baja no se sanciona (ver ConductSanctionPlan).
+      final removed = ConductSanctionPlan.isRemoved(reportedUser);
 
       final now = DateTime.now();
       final userChanges = ConductSanctionPlan.userUpdate(
@@ -148,34 +160,38 @@ class ConductReviewRemoteDataSource {
         now: now,
       );
 
-      final reason = reportData['motivo'] as String? ?? '';
+      // En el aviso va el nombre del motivo ("Falta de cooperación"), no el
+      // valor que se guarda en Firestore ("falta_cooperacion").
+      final reason = ConductSanctionPlan.reasonLabel(
+        reportData?['motivo'] as String?,
+      );
       final notices = ConductSanctionPlan.notices(
-        userId: reportedIdTx,
+        userId: sanctionedId,
         reportId: reportId,
         validatedReports: nextValidated,
         reason: reason,
         now: now,
         suspendedUntil: suspendedUntilDate,
+        accountRemoved: removed,
       );
       for (final notice in notices) {
         transaction.set(notifications.doc(), notice);
       }
 
-      if (ConductSanctionPlan.suspendsAccount(nextValidated) &&
+      if (!removed &&
+          ConductSanctionPlan.suspendsAccount(nextValidated) &&
           hasActiveIncidents &&
           reportedRole == UserRole.technician.value) {
         for (final adminId in adminIds) {
           transaction.set(
             notifications.doc(),
-            NotificationModel.newNotice(
-              userId: adminId,
-              type: NotificationType.conductReport,
-              title: 'Técnico con incidencias activas',
-              message:
-                  'El técnico ${reportedUser?['nombre'] ?? ''} tiene '
-                  'incidencias pendientes de atención; se bloquearon nuevas '
-                  'asignaciones hasta reasignarlas.',
-              refId: reportedIdTx,
+            ConductSanctionPlan.activeIncidentsNotice(
+              adminId: adminId,
+              technicianId: sanctionedId,
+              technicianName: reportedUser?['nombre'] as String? ?? '',
+              suspensionDays: ConductSanctionPlan.suspensionDaysFor(
+                nextValidated,
+              ),
             ),
           );
         }

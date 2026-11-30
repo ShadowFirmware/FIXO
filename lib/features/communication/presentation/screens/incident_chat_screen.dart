@@ -64,6 +64,9 @@ class _IncidentChatScreenState extends State<IncidentChatScreen> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Ambos ven que la conversación queda guardada, aunque todavía
+            // no haya mensajes.
+            if (_viewModel.state == ChatState.ready) const ChatHistoryNote(),
             Expanded(child: _body()),
             // Solo se escribe si se pudo abrir el chat y no es de solo
             // lectura; si lo es, se explica por qué.
@@ -117,10 +120,8 @@ class _IncidentChatScreenState extends State<IncidentChatScreen> {
           // también cuando llega uno nuevo.
           reverse: true,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-          // Uno más para el aviso del historial, que queda hasta arriba.
-          itemCount: messages.length + 1,
+          itemCount: messages.length,
           itemBuilder: (context, index) {
-            if (index == messages.length) return const ChatHistoryNote();
             final position = messages.length - 1 - index;
             final message = messages[position];
             final mine = vm.isMine(message);

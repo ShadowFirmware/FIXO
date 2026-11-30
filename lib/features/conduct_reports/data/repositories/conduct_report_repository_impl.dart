@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/conduct_report_failure.dart';
 import '../../../incidents/data/datasources/evidence_storage_data_source.dart';
 import '../../domain/entities/conduct_report.dart';
@@ -25,6 +26,7 @@ class ConductReportRepositoryImpl implements ConductReportRepository {
       .watchById(
         ConductReport.docIdFor(incidentId: incidentId, reporterId: reporterId),
       )
+      .orTimeout()
       .handleError((Object e) {
         throw e is FormatException
             ? ConductReportFailure.loadFailed
@@ -44,7 +46,9 @@ class ConductReportRepositoryImpl implements ConductReportRepository {
 
     try {
       // Si ya lo reportó no se suben las evidencias en vano (T 7.1.6).
-      if (await _remote.exists(id)) throw ConductReportFailure.duplicate;
+      if (await _remote.exists(id).orTimeout()) {
+        throw ConductReportFailure.duplicate;
+      }
 
       // Primero se suben las evidencias: si fallan, no queda un reporte
       // registrado sin ellas.
@@ -57,16 +61,18 @@ class ConductReportRepositoryImpl implements ConductReportRepository {
             : ConductReportFailure.evidenceUpload;
       }
 
-      final adminIds = await _remote.activeAdminIds();
-      return await _remote.createTechnicianReport(
-        incidentId: target.incidentId,
-        reporterId: reporterId,
-        technicianId: target.technicianId,
-        reason: data.reason,
-        description: data.description,
-        evidence: urls,
-        adminIds: adminIds,
-      );
+      final adminIds = await _remote.activeAdminIds().orTimeout();
+      return await _remote
+          .createTechnicianReport(
+            incidentId: target.incidentId,
+            reporterId: reporterId,
+            technicianId: target.technicianId,
+            reason: data.reason,
+            description: data.description,
+            evidence: urls,
+            adminIds: adminIds,
+          )
+          .orTimeout();
     } on ConductReportFailure {
       rethrow;
     } catch (e) {
@@ -80,6 +86,7 @@ class ConductReportRepositoryImpl implements ConductReportRepository {
     required String reporterId,
   }) => _remote
       .watchByReporter(incidentId: incidentId, reporterId: reporterId)
+      .orTimeout()
       .handleError((Object e) {
         throw _failureFor(e, fallback: ConductReportFailure.loadFailed);
       });
@@ -90,10 +97,10 @@ class ConductReportRepositoryImpl implements ConductReportRepository {
     required String createdBy,
   }) async {
     try {
-      final authors = await _remote.residentChatAuthors(incidentId);
+      final authors = await _remote.residentChatAuthors(incidentId).orTimeout();
       final registeredName = createdBy.trim().isEmpty
           ? null
-          : await _remote.userName(createdBy);
+          : await _remote.userName(createdBy).orTimeout();
       return ResidentReportPlan.reportable(
         createdBy: createdBy,
         registeredName: registeredName,
@@ -118,14 +125,13 @@ class ConductReportRepositoryImpl implements ConductReportRepository {
 
     try {
       // Si ya lo reportó no se suben las evidencias en vano (T 7.2.6).
-      if (await _remote.exists(id)) {
+      if (await _remote.exists(id).orTimeout()) {
         throw ConductReportFailure.duplicateResident;
       }
       // Se revisa con el chat actual, no con lo que se mostró en pantalla.
-      final wroteInChat = await _remote.wroteInChat(
-        incidentId: data.incidentId,
-        residentId: residentId,
-      );
+      final wroteInChat = await _remote
+          .wroteInChat(incidentId: data.incidentId, residentId: residentId)
+          .orTimeout();
 
       // Primero se suben las evidencias: si fallan, no queda un reporte
       // registrado sin ellas.
@@ -138,17 +144,19 @@ class ConductReportRepositoryImpl implements ConductReportRepository {
             : ConductReportFailure.evidenceUpload;
       }
 
-      final adminIds = await _remote.activeAdminIds();
-      return await _remote.createResidentReport(
-        incidentId: data.incidentId,
-        reporterId: reporterId,
-        residentId: residentId,
-        wroteInChat: wroteInChat,
-        reason: data.reason,
-        description: data.description,
-        evidence: urls,
-        adminIds: adminIds,
-      );
+      final adminIds = await _remote.activeAdminIds().orTimeout();
+      return await _remote
+          .createResidentReport(
+            incidentId: data.incidentId,
+            reporterId: reporterId,
+            residentId: residentId,
+            wroteInChat: wroteInChat,
+            reason: data.reason,
+            description: data.description,
+            evidence: urls,
+            adminIds: adminIds,
+          )
+          .orTimeout();
     } on ConductReportFailure {
       rethrow;
     } catch (e) {

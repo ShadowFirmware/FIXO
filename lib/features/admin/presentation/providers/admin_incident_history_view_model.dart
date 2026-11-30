@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/incident_failure.dart';
+import '../../../auth/domain/entities/app_user.dart';
 import '../../../incidents/domain/entities/incident.dart';
 import '../../data/datasources/history_pdf_exporter.dart';
 import '../../data/models/history_report.dart';
@@ -29,6 +31,41 @@ class AdminIncidentHistoryViewModel extends ChangeNotifier {
   final IncidentAdminRepository _repository;
   final HistoryPdfExporter _exporter;
   final DateTime Function() _clock;
+
+  // HU-7.4: reasignar las incidencias activas de un técnico, por ejemplo
+  // cuando tiene una sanción pendiente.
+
+  /// Solo se reasignan las incidencias que tienen técnico y siguen activas.
+  static bool canReassign(HistoryIncident record) =>
+      switch (record.incident.status) {
+        IncidentStatus.assigned || IncidentStatus.inProgress => true,
+        _ => false,
+      } &&
+      (record.incident.technicianId?.isNotEmpty ?? false);
+
+  /// Técnicos Disponibles con cuenta Activa a los que se puede reasignar
+  /// [record], sin el que la tiene ahora.
+  Future<List<AppUser>> techniciansFor(HistoryIncident record) async => [
+    for (final technician in await _repository.availableTechnicians())
+      if (technician.uid != record.incident.technicianId) technician,
+  ];
+
+  /// Reasigna [record] a [technicianId]. Devuelve el mensaje de error, o
+  /// `null` si se guardó; el historial se actualiza solo.
+  Future<String?> reassign(HistoryIncident record, String technicianId) async {
+    if (!canReassign(record)) return IncidentFailure.notReassignable.message;
+    try {
+      await _repository.reassign(
+        incidentId: record.id,
+        technicianId: technicianId,
+      );
+      return null;
+    } on IncidentFailure catch (failure) {
+      return failure.message;
+    } catch (_) {
+      return IncidentFailure.actionFailed.message;
+    }
+  }
 
   bool _isExporting = false;
   bool get isExporting => _isExporting;
@@ -175,6 +212,16 @@ class AdminIncidentHistoryViewModel extends ChangeNotifier {
     if (_state != AdminHistoryState.loaded) return null;
     if (_incidents.isEmpty) return noIncidentsMessage;
     return results.isEmpty ? noResultsMessage : null;
+  }
+
+  /// Vuelve a consultar el historial, sin dejar de mostrar lo que ya se
+  /// tiene. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    _subscription?.cancel();
+    _subscription = null;
+    final changed = nextChange(this);
+    start();
+    return changed;
   }
 
   void start() {

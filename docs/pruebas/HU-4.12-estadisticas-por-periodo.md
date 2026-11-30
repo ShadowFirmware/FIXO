@@ -70,10 +70,10 @@ Los periodos (`StatsPeriod`) y los cálculos (`IncidentStats`) se prueban sin Fi
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/admin_statistics_data_test.dart test/unitarias/admin/admin_statistics_test.dart
+flutter test test/unitarias/admin/hu_4_12_estadisticas_por_periodo_test.dart
 ```
 
-### 7.1 Periodos, datos y cálculos — `admin_statistics_data_test.dart`
+### 7.1 Periodos, datos y cálculos — `hu_4_12_estadisticas_por_periodo_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -87,7 +87,7 @@ flutter test test/unitarias/admin/admin_statistics_data_test.dart test/unitarias
 | PU-483 | T 4.12.6 | Conteo por técnico | De más a menos y, si empatan, por nombre; incluye las resueltas; las incidencias sin técnico no cuentan |
 | PU-484 | T 4.12.7 | Porcentajes, largo de las barras y ángulos de la dona | "25 %", "33.3 %", "0 %"; la barra mayor mide 1; la dona suma una vuelta completa |
 
-### 7.2 ViewModel y dashboard — `admin_statistics_test.dart`
+### 7.2 ViewModel y dashboard — `hu_4_12_estadisticas_por_periodo_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|

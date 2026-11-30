@@ -39,6 +39,19 @@ class AuthRemoteDataSource {
   /// Correo con el que el usuario está registrado en Authentication.
   String? get currentEmail => _auth.currentUser?.email;
 
+  /// Vuelve a leer la cuenta de Authentication y devuelve su correo actual,
+  /// o `null` si no hay sesión. Sin esto, la sesión guardada conserva el
+  /// correo anterior aunque ya se haya abierto el enlace de confirmación.
+  ///
+  /// Lanza [FirebaseAuthException] si Firebase ya cerró la sesión, lo que
+  /// ocurre al confirmar un cambio de correo.
+  Future<String?> reloadCurrentEmail() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    await user.reload();
+    return _auth.currentUser?.email;
+  }
+
   /// Aplica en `usuarios` el correo que ya se confirmó con el enlace.
   Future<void> confirmEmail(String uid, String email) {
     return _firestore.collection(FirestoreCollections.users).doc(uid).update({

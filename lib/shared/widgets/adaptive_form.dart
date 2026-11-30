@@ -22,11 +22,13 @@ Future<T?> showAdaptiveForm<T>({
   required String title,
   required WidgetBuilder builder,
   double maxWidth = 520,
+  Color backgroundColor = AppColors.white,
 }) {
   if (isWideLayout(context)) {
     return showDialog<T>(
       context: context,
       builder: (context) => Dialog(
+        backgroundColor: backgroundColor,
         insetPadding: const EdgeInsets.all(24),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: 720),
@@ -50,8 +52,11 @@ Future<T?> showAdaptiveForm<T>({
       fullscreenDialog: true,
       transitionDuration: const Duration(milliseconds: 320),
       reverseTransitionDuration: const Duration(milliseconds: 260),
-      pageBuilder: (context, _, _) =>
-          _AdaptiveFormPage(title: title, builder: builder),
+      pageBuilder: (context, _, _) => _AdaptiveFormPage(
+        title: title,
+        builder: builder,
+        backgroundColor: backgroundColor,
+      ),
       transitionsBuilder: (context, animation, _, child) => SlideTransition(
         position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
           CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
@@ -64,15 +69,20 @@ Future<T?> showAdaptiveForm<T>({
 
 /// Pantalla completa del formulario en el teléfono.
 class _AdaptiveFormPage extends StatelessWidget {
-  const _AdaptiveFormPage({required this.title, required this.builder});
+  const _AdaptiveFormPage({
+    required this.title,
+    required this.builder,
+    required this.backgroundColor,
+  });
 
   final String title;
   final WidgetBuilder builder;
+  final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.textPrimary,

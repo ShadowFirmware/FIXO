@@ -301,6 +301,29 @@ class IncidentAdminRemoteDataSource {
         ),
       );
 
+      // Si el técnico anterior se queda sin incidencias activas, se le aplica
+      // la suspensión diferida (HU-7.4). Su perfil se lee aquí porque
+      // Firestore no permite leer después de escribir en la transacción.
+      DocumentSnapshot<Map<String, dynamic>>? oldTechDoc;
+      if (oldTechId != null && oldTechId != newTechnicianId) {
+        final remaining = await _incidents
+            .where('tecnicoId', isEqualTo: oldTechId)
+            .where(
+              'estado',
+              whereIn: [
+                IncidentStatus.assigned.value,
+                IncidentStatus.inProgress.value,
+              ],
+            )
+            .get();
+        final stillActive = remaining.docs
+            .where((d) => d.id != incidentId)
+            .isNotEmpty;
+        if (!stillActive) {
+          oldTechDoc = await transaction.get(_users.doc(oldTechId));
+        }
+      }
+
       final reportNumber = Incident.formatReportNumber(
         (incident['folio'] as num?)?.toInt() ?? 0,
       );
@@ -317,8 +340,7 @@ class IncidentAdminRemoteDataSource {
             userId: residentId,
             type: NotificationType.incidentAssigned,
             title: 'Incidencia $reportNumber reasignada',
-            message:
-                '$newTechName atenderá "$title".',
+            message: '$newTechName atenderá "$title".',
             refId: incidentId,
           ),
         );
@@ -335,47 +357,37 @@ class IncidentAdminRemoteDataSource {
               IncidentType.other.label,
           housingLabel: _labelOf(housingDoc) ?? 'Sin registrar',
           description: incident['detalles'] as String? ?? '',
-          estimatedTime: (incident['horaEstimada'] as Timestamp?)?.toDate() ??
+          estimatedTime:
+              (incident['horaEstimada'] as Timestamp?)?.toDate() ??
               DateTime.now(),
         ),
       );
 
-      // Si el técnico anterior ya no tiene incidencias activas, aplicar la
+      // El técnico anterior ya no tiene incidencias activas: se aplica su
       // suspensión diferida.
-      if (oldTechId != null && oldTechId != newTechnicianId) {
-        final remaining = await _incidents
-            .where('tecnicoId', isEqualTo: oldTechId)
-            .where(
-              'estado',
-              whereIn: [
-                IncidentStatus.assigned.value,
-                IncidentStatus.inProgress.value,
-              ],
-            )
-            .get();
-        final stillActive = remaining.docs
-            .where((d) => d.id != incidentId)
-            .isNotEmpty;
-        if (!stillActive) {
-          final oldTechDoc = await transaction.get(_users.doc(oldTechId));
-          final changes = ConductSanctionPlan.applyPendingSuspension(
-            oldTechDoc.data(),
-            now: DateTime.now(),
-          );
-          if (changes.isNotEmpty) {
-            transaction.update(_users.doc(oldTechId), changes);
-            final until = changes['suspendidaHasta'];
-            if (until is Timestamp) {
-              transaction.set(
-                _notifications.doc(),
-                NotificationNotices.accountSuspended(
-                  userId: oldTechId,
-                  from: DateTime.now(),
-                  until: until.toDate(),
-                ),
-              );
-            }
+      if (oldTechDoc != null) {
+        final changes = ConductSanctionPlan.applyPendingSuspension(
+          oldTechDoc.data(),
+          now: DateTime.now(),
+        );
+        if (changes.isNotEmpty) {
+          transaction.update(oldTechDoc.reference, changes);
+          final until = changes['suspendidaHasta'];
+          if (until is Timestamp) {
+            transaction.set(
+              _notifications.doc(),
+              NotificationNotices.accountSuspended(
+                userId: oldTechDoc.id,
+                from: DateTime.now(),
+                until: until.toDate(),
+              ),
+            );
           }
+        } else if (oldTechDoc.data()?['estadoCuenta'] ==
+            AccountStatus.active.value) {
+          // Sin sanción pendiente, vuelve a estar Disponible: se le marcó
+          // como No disponible al asignarle la incidencia (HU-4.9).
+          transaction.update(oldTechDoc.reference, {'disponible': true});
         }
       }
     });

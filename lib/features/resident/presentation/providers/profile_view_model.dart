@@ -15,6 +15,8 @@ class ProfileViewModel extends ChangeNotifier {
     : _session = session ?? AuthSession.instance,
       _housings = housings ?? HousingRepositoryImpl() {
     _session.addListener(_onSessionChanged);
+    // Por si ya se confirmó el correo nuevo con la sesión abierta.
+    _session.syncConfirmedEmail();
     _loadHousing();
   }
 
@@ -109,6 +111,11 @@ class ProfileViewModel extends ChangeNotifier {
     AccountStatus.removed => 'Dada de baja',
     null => _noData,
   };
+
+  /// Estado de conducta y reportes validados (HU-7.4). Es de solo lectura:
+  /// solo cambia cuando el administrador valida un reporte.
+  String get conductStatus =>
+      ConductStatus.summary(_user?.conductStatus, _user?.validatedReports ?? 0);
 
   String get memberSince {
     final date = _user?.createdAt;

@@ -14,7 +14,7 @@ class AuthFailure implements Exception {
     'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
   );
   static const network = AuthFailure(
-    'No hay conexión a internet. Revisa tu red e inténtalo de nuevo.',
+    'No hay conexión a internet o está tardando demasiado. Revisa tu red e inténtalo de nuevo.',
   );
   static const unknown = AuthFailure(
     'Ocurrió un error inesperado. Inténtalo de nuevo.',
@@ -24,6 +24,13 @@ class AuthFailure implements Exception {
   );
   static const accountDisabled = AuthFailure(
     'Tu cuenta está deshabilitada. Contacta al administrador.',
+  );
+
+  /// Firebase cerró la sesión porque se confirmó el correo nuevo [email]:
+  /// hay que entrar otra vez con ese correo.
+  factory AuthFailure.emailChanged(String email) => AuthFailure(
+    'Confirmaste tu nuevo correo $email. Por seguridad, inicia sesión de '
+    'nuevo con ese correo.',
   );
 
   factory AuthFailure.accountSuspended(DateTime? until) {

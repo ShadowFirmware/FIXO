@@ -106,9 +106,28 @@ class FakeChatRepository implements ChatRepository {
     sent.add((incidentId, authorId, text));
   }
 
+  /// Controla lo que emite [watchUnreadCount].
+  final unreadController = StreamController<int>.broadcast();
+
+  @override
+  Stream<int> watchUnreadCount({
+    required String incidentId,
+    required String userId,
+  }) => unreadController.stream;
+
+  /// Veces que se marcó el chat como visto, con quién lo vio.
+  final readMarks = <(String, String)>[];
+
+  @override
+  Future<void> markRead({
+    required String incidentId,
+    required String userId,
+  }) async => readMarks.add((incidentId, userId));
+
   Future<void> close() async {
     await contextController.close();
     await messagesController.close();
+    await unreadController.close();
   }
 }
 

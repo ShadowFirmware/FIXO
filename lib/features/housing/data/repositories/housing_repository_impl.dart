@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/utils/timeouts.dart';
 import '../../../../core/errors/housing_failure.dart';
 import '../../domain/entities/housing.dart';
 import '../../domain/repositories/housing_repository.dart';
@@ -13,14 +14,14 @@ class HousingRepositoryImpl implements HousingRepository {
   final HousingRemoteDataSource _remote;
 
   @override
-  Future<Housing?> getById(String id) => _remote.fetchById(id);
+  Future<Housing?> getById(String id) => _remote.fetchById(id).orTimeout();
 
   @override
-  Future<List<Housing>> listAvailable() => _remote.fetchAvailable();
+  Future<List<Housing>> listAvailable() => _remote.fetchAvailable().orTimeout();
 
   @override
   Future<List<Housing>> listAll() => _guard(() async {
-    final housings = await _remote.fetchAll();
+    final housings = await _remote.fetchAll().orTimeout();
     housings.sort((a, b) => a.label.compareTo(b.label));
     return housings;
   });
@@ -41,7 +42,7 @@ class HousingRepositoryImpl implements HousingRepository {
       number: cleanNumber,
       building: cleanBuilding,
     );
-    final id = await _remote.create(housing);
+    final id = await _remote.create(housing).orTimeout();
     return HousingModel(
       id: id,
       type: type,
@@ -64,28 +65,31 @@ class HousingRepositoryImpl implements HousingRepository {
       number: cleanNumber,
       excludeId: id,
     );
-    await _remote.updateData(
-      id: id,
-      type: type.value,
-      number: cleanNumber,
-      building: cleanBuilding,
-    );
+    await _remote
+        .updateData(
+          id: id,
+          type: type.value,
+          number: cleanNumber,
+          building: cleanBuilding,
+        )
+        .orTimeout();
   });
 
   @override
   Future<void> setActive({required String id, required bool active}) =>
-      _guard(() => _remote.setActive(id: id, active: active));
+      _guard(() => _remote.setActive(id: id, active: active).orTimeout());
 
   @override
   Future<void> assignResident({
     required String housingId,
     required String residentId,
-  }) =>
-      _remote.assignResident(housingId: housingId, residentId: residentId);
+  }) => _remote
+      .assignResident(housingId: housingId, residentId: residentId)
+      .orTimeout();
 
   @override
   Future<void> unassignResident(String housingId) =>
-      _remote.unassignResident(housingId);
+      _remote.unassignResident(housingId).orTimeout();
 
   Future<void> _ensureUnique({
     String? building,
@@ -93,7 +97,7 @@ class HousingRepositoryImpl implements HousingRepository {
     String? excludeId,
   }) async {
     final key = Housing.identityKeyFor(building: building, number: number);
-    final housings = await _remote.fetchAll();
+    final housings = await _remote.fetchAll().orTimeout();
     final duplicated = housings.any(
       (h) => h.id != excludeId && h.identityKey == key,
     );
@@ -111,7 +115,7 @@ class HousingRepositoryImpl implements HousingRepository {
     } on HousingFailure {
       rethrow;
     } on FirebaseException catch (e) {
-      throw e.code == 'unavailable'
+      throw const {'unavailable', 'deadline-exceeded'}.contains(e.code)
           ? HousingFailure.network
           : HousingFailure.unknown;
     }

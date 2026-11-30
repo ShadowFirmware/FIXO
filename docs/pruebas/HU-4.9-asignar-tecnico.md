@@ -76,10 +76,10 @@ Las reglas de la asignación están en `AssignmentPlan`, que trabaja con los dat
 Para ejecutarlos:
 
 ```bash
-flutter test test/unitarias/admin/assignment_plan_test.dart test/unitarias/admin/assign_incident_test.dart
+flutter test test/unitarias/admin/hu_4_9_asignar_tecnico_test.dart
 ```
 
-### 7.1 Reglas y datos guardados — `assignment_plan_test.dart`
+### 7.1 Reglas y datos guardados — `hu_4_9_asignar_tecnico_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -90,7 +90,7 @@ flutter test test/unitarias/admin/assignment_plan_test.dart test/unitarias/admin
 | PU-443 | T 4.9.7 | Aviso al residente | "Juan Pérez atenderá "Fuga en baño". Hora estimada de llegada: 2 de noviembre de 2026, 4:30 p. m." |
 | PU-444 | T 4.9.7 | Aviso al técnico | Título, tipo, departamento, detalles (recortados si son largos) y hora estimada |
 
-### 7.2 Formulario — `assign_incident_test.dart`
+### 7.2 Formulario — `hu_4_9_asignar_tecnico_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -143,3 +143,20 @@ flutter test test/unitarias/admin/assignment_plan_test.dart test/unitarias/admin
 | PM-07 | Aprobada | 02/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-08 | Aprobada | 02/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-09 | Aprobada | 02/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## 11. Cambios posteriores — 28/11/2026: técnicos recomendados
+
+Al asignar, los técnicos cuya especialidad corresponde al tipo de la incidencia aparecen primero, con la marca "Recomendado". No se oculta a ningún técnico: se siguen mostrando todos los Disponibles con la cuenta Activa, como pide la HU.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-447 | Formulario de una incidencia de Agua | El técnico con "plomería" se muestra como "Agua", va primero y lleva "Recomendado"; el que no tiene especialidad no |
+| PU-756 | Orden de los técnicos | Primero los de la especialidad de la incidencia, en el orden en que llegaron, y después los demás; si nadie coincide, no cambia el orden |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-10 | Recomendado | Con técnicos de Agua y de Luz disponibles, abrir "Asignar" en una incidencia de Agua | Los de Agua aparecen primero con "Recomendado"; los de Luz siguen en la lista y se pueden asignar |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-10 | Aprobado | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

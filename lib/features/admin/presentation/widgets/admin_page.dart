@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/fixo_app_bar.dart';
+import '../../../notifications/presentation/providers/notifications_view_model.dart';
 import 'admin_drawer.dart';
 
 /// Ancho a partir del cual el panel del administrador se ve como una
 /// aplicación web: barra lateral fija y encabezado sencillo.
 const double adminSidebarWidth = 1000;
+
+/// Número de la etiqueta de avisos sin leer.
+String unreadBadgeLabel(int count) => count > 9 ? '9+' : '$count';
 
 /// Acción del encabezado, por ejemplo Agregar o Exportar.
 class AdminPageAction {
@@ -28,7 +32,7 @@ class AdminPageAction {
 /// * En el teléfono: barra superior de FIXO y menú de hamburguesa.
 /// * En pantallas anchas (web): barra lateral con las secciones siempre
 ///   visible, y un encabezado con el título y las acciones como botones.
-class AdminPage extends StatelessWidget {
+class AdminPage extends StatefulWidget {
   const AdminPage({
     super.key,
     required this.currentRoute,
@@ -38,7 +42,12 @@ class AdminPage extends StatelessWidget {
     this.actions = const [],
     this.floatingActionButton,
     this.extendBodyBehindAppBar = false,
+    this.notifications,
   });
+
+  /// Avisos del administrador, para mostrar cuántos no ha leído. Si no se
+  /// indica, la pantalla los consulta.
+  final NotificationsViewModel? notifications;
 
   final String currentRoute;
   final String title;
@@ -57,25 +66,49 @@ class AdminPage extends StatelessWidget {
       MediaQuery.sizeOf(context).width >= adminSidebarWidth;
 
   @override
-  Widget build(BuildContext context) {
-    if (isWide(context)) return _web(context);
+  State<AdminPage> createState() => _AdminPageState();
+}
 
+class _AdminPageState extends State<AdminPage> {
+  late final _notifications = widget.notifications ?? NotificationsViewModel();
+
+  @override
+  void dispose() {
+    if (widget.notifications == null) _notifications.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _notifications,
+      builder: (context, _) => AdminPage.isWide(context)
+          ? _web(context, _notifications.unreadCount)
+          : _phone(context, _notifications.unreadCount),
+    );
+  }
+
+  Widget _phone(BuildContext context, int unread) {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
-      extendBodyBehindAppBar: extendBodyBehindAppBar,
-      drawer: AdminDrawer(currentRoute: currentRoute),
+      extendBodyBehindAppBar: widget.extendBodyBehindAppBar,
+      drawer: AdminDrawer(
+        currentRoute: widget.currentRoute,
+        unreadNotifications: unread,
+      ),
       appBar: FixoAppBar(
-        title: title,
-        subtitle: subtitle,
+        title: widget.title,
+        subtitle: widget.subtitle,
         leading: Builder(
           builder: (context) => FixoAppBarAction(
             icon: Icons.menu_rounded,
             tooltip: 'Menú',
+            badge: unread == 0 ? '' : unreadBadgeLabel(unread),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
         actions: [
-          for (final action in actions)
+          for (final action in widget.actions)
             FixoAppBarAction(
               key: action.key,
               icon: action.icon,
@@ -84,12 +117,12 @@ class AdminPage extends StatelessWidget {
             ),
         ],
       ),
-      floatingActionButton: floatingActionButton,
-      body: body,
+      floatingActionButton: widget.floatingActionButton,
+      body: widget.body,
     );
   }
 
-  Widget _web(BuildContext context) {
+  Widget _web(BuildContext context, int unread) {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -108,7 +141,10 @@ class AdminPage extends StatelessWidget {
                     const _Brand(),
                     const Divider(height: 1),
                     Expanded(
-                      child: AdminNavigationPanel(currentRoute: currentRoute),
+                      child: AdminNavigationPanel(
+                        currentRoute: widget.currentRoute,
+                        unreadNotifications: unread,
+                      ),
                     ),
                   ],
                 ),
@@ -131,15 +167,15 @@ class AdminPage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                title,
+                                widget.title,
                                 style: textTheme.headlineSmall?.copyWith(
                                   color: AppColors.textPrimary,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              if (subtitle != null)
+                              if (widget.subtitle != null)
                                 Text(
-                                  subtitle!,
+                                  widget.subtitle!,
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: AppColors.textSecondary,
                                   ),
@@ -147,7 +183,7 @@ class AdminPage extends StatelessWidget {
                             ],
                           ),
                         ),
-                        for (final action in actions) ...[
+                        for (final action in widget.actions) ...[
                           const SizedBox(width: 12),
                           OutlinedButton.icon(
                             key: action.key,
@@ -170,7 +206,7 @@ class AdminPage extends StatelessWidget {
                   child: MediaQuery.removePadding(
                     context: context,
                     removeTop: true,
-                    child: body,
+                    child: widget.body,
                   ),
                 ),
               ],

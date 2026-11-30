@@ -82,7 +82,7 @@ Para ejecutarlos:
 flutter test test/unitarias
 ```
 
-### 7.1 Formulario y guardado — `edit_profile_view_model_test.dart`
+### 7.1 Formulario y guardado — `hu_2_2_modificar_perfil_test.dart`
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
@@ -93,13 +93,13 @@ flutter test test/unitarias
 | PU-56 | Guardado válido | Guardar datos válidos | Guarda el nombre sin espacios de más, el correo normalizado y el teléfono; el perfil muestra los datos nuevos y la vivienda se conserva |
 | PU-57 | Fallo de guardado | Falla el guardado | Mensaje de error, deja de cargar y el perfil no cambia |
 
-### 7.2 Errores de Firestore — `profile_repository_impl_test.dart`
+### 7.2 Errores de Firestore — `hu_2_2_modificar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
 | PU-58 | `unavailable`, `permission-denied`, `not-found` y otro código | Sin conexión, sin permiso, perfil no encontrado y error genérico, cada uno con su mensaje |
 
-### 7.3 Validaciones — `profile_validators_test.dart`
+### 7.3 Validaciones — `hu_2_2_modificar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -113,7 +113,7 @@ flutter test test/unitarias
 | PU-61 | Correo ya registrado por otro usuario | Lanza `ProfileFailure` con mensaje "El correo electrónico ya está registrado por otro usuario." y no actualiza el documento |
 | PU-62 | Correo igual al actual del mismo usuario | Permite guardar (no se considera duplicado) |
 
-### 7.5 Pantalla del administrador — `test/unitarias/admin/admin_edit_profile_screen_test.dart`
+### 7.5 Pantalla del administrador — `test/unitarias/admin/hu_4_2_modificar_perfil_test.dart`
 
 Pruebas propias de la pantalla del administrador, agregadas el 09/11/2026 (las anteriores son del formulario que comparte con el residente).
 

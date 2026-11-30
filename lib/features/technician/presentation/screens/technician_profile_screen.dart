@@ -110,6 +110,12 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                           trailing: _StatusDot(active: vm.isAccountActive),
                         ),
                         ProfileInfoTile(
+                          key: const Key('profile.conduct'),
+                          icon: Icons.shield_outlined,
+                          label: 'Estado de conducta',
+                          value: vm.conductStatus,
+                        ),
+                        ProfileInfoTile(
                           icon: Icons.calendar_today_outlined,
                           label: 'Miembro desde',
                           value: vm.memberSince,

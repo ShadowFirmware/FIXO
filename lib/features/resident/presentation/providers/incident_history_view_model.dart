@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/incident_failure.dart';
+import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/providers/auth_session.dart';
 import '../../../housing/data/repositories/housing_repository_impl.dart';
 import '../../../housing/domain/repositories/housing_repository.dart';
@@ -23,18 +25,33 @@ class IncidentHistoryViewModel extends ChangeNotifier {
     AuthSession? session,
     IncidentRepository? incidents,
     HousingRepository? housings,
-  }) : _housings = housings ?? HousingRepositoryImpl() {
-    final resident = (session ?? AuthSession.instance).currentUser;
-    _subscription = WatchResidentIncidents(
-      incidents ?? IncidentRepositoryImpl(),
-    )(resident: resident).listen(_onIncidents, onError: _onError);
-
-    final housingId = resident?.housingId?.trim() ?? '';
+  }) : _housings = housings ?? HousingRepositoryImpl(),
+       _resident = (session ?? AuthSession.instance).currentUser,
+       _watch = WatchResidentIncidents(incidents ?? IncidentRepositoryImpl()) {
+    _listen();
+    final housingId = _resident?.housingId?.trim() ?? '';
     if (housingId.isNotEmpty) _loadHousing(housingId);
   }
 
   final HousingRepository _housings;
-  late final StreamSubscription<List<Incident>> _subscription;
+  final AppUser? _resident;
+  final WatchResidentIncidents _watch;
+  StreamSubscription<List<Incident>>? _subscription;
+
+  void _listen() {
+    _subscription?.cancel();
+    _subscription = _watch(
+      resident: _resident,
+    ).listen(_onIncidents, onError: _onError);
+  }
+
+  /// Vuelve a consultar el historial, sin dejar de mostrar lo que ya se
+  /// tiene. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    final changed = nextChange(this);
+    _listen();
+    return changed;
+  }
   bool _disposed = false;
 
   IncidentHistoryState _state = IncidentHistoryState.loading;
@@ -149,7 +166,7 @@ class IncidentHistoryViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _subscription.cancel();
+    _subscription?.cancel();
     super.dispose();
   }
 }

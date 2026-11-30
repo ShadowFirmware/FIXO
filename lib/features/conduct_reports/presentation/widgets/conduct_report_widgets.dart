@@ -232,10 +232,17 @@ class ConductEvidencePicker extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
           ),
-          icon: const Icon(Icons.add_a_photo_outlined),
+          icon: viewModel.isPreparingEvidence
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.add_a_photo_outlined),
           label: Text(
-            'Agregar evidencia (${evidence.length}/'
-            '${ConductReportFormViewModel.maxEvidence})',
+            viewModel.isPreparingEvidence
+                ? 'Preparando evidencia…'
+                : 'Agregar evidencia (${evidence.length}/'
+                      '${ConductReportFormViewModel.maxEvidence})',
           ),
         ),
         if (message != null) ...[

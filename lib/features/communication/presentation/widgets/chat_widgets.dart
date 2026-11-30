@@ -306,35 +306,37 @@ class ChatMessageView extends StatelessWidget {
   }
 }
 
-/// Aviso al inicio de la conversación: los mensajes quedan guardados con la
-/// incidencia, también para quien continúe el seguimiento.
+/// Aviso fijo arriba del chat, para que el residente y el técnico sepan que
+/// la conversación queda guardada con la incidencia y puede revisarse si
+/// surge algún problema, por ejemplo en un reporte de conducta (HU-7.x).
 class ChatHistoryNote extends StatelessWidget {
   const ChatHistoryNote({super.key});
 
   static const message =
-      'Los mensajes se guardan con la incidencia y no se pueden editar ni '
-      'borrar.';
+      'Este chat se guarda con la incidencia y no se puede editar ni borrar. '
+      'Puede revisarse si surge algún problema, por ejemplo en un reporte de '
+      'conducta. Escribe solo sobre la incidencia y con respeto.';
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return Container(
       key: const Key('chat.historyNote'),
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+      margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.history_rounded,
-            size: 16,
-            color: AppColors.textSecondary,
-          ),
-          const SizedBox(width: 6),
-          Flexible(
+          const Icon(Icons.shield_outlined, size: 18, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
             child: Text(
               message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textPrimary),
             ),
           ),
         ],

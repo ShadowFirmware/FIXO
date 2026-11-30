@@ -41,6 +41,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
       listenable: _viewModel,
       builder: (context, _) => AdminPage(
         currentRoute: RouteNames.adminNotifications,
+        notifications: _viewModel,
         title: 'Avisos',
         subtitle: 'Incidencias nuevas, cambios y reportes de conducta',
         actions: [

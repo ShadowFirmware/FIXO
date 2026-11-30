@@ -75,7 +75,7 @@ Para ejecutarlos:
 flutter test test/unitarias/technician
 ```
 
-### 7.1 ViewModel del perfil del técnico — `technician_profile_view_model_test.dart`
+### 7.1 ViewModel del perfil del técnico — `hu_3_1_consultar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -87,7 +87,7 @@ flutter test test/unitarias/technician
 | PU-496 | Sin sesión no se muestran datos de ningún usuario | Muestra "Sin registrar", iniciales "?" y cuenta no activa |
 | PU-497 | Al cambiar o cerrar la sesión se actualizan los datos | Muestra los datos del nuevo usuario y, al cerrar sesión, los valores por defecto |
 
-### 7.2 Pantalla de perfil del técnico — `technician_profile_screen_test.dart`
+### 7.2 Pantalla de perfil del técnico — `hu_3_1_consultar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -135,3 +135,19 @@ flutter test test/unitarias/technician
 | PM-06 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-07 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-08 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+
+## Cambios posteriores — 29/11/2026: estado de conducta
+
+En la sección Cuenta del perfil se muestra el estado de conducta (HU 7.4), de solo lectura, con los reportes validados si hay alguno, por ejemplo "Medio · 2 reportes validados". Sin estado guardado se muestra "Bueno", que es como empieza todo usuario.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-770 | Estado de conducta | "Bueno" sin reportes; con reportes, el estado y cuántos se validaron |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-09 | Estado de conducta | Abrir el perfil de un usuario sin reportes y de otro con reportes validados | Se ve "Bueno" en el primero y el estado con el número de reportes en el segundo |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-09 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

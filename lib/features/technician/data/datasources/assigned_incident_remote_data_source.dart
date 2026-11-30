@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/firestore_collections.dart';
+import '../../../auth/domain/entities/app_user.dart';
 import '../../../housing/data/models/housing_model.dart';
 import '../../../housing/domain/entities/housing.dart';
 import '../../../incidents/data/models/incident_model.dart';
@@ -80,8 +81,9 @@ class AssignedIncidentRemoteDataSource {
     }
   }
 
-  /// Nombre, teléfono y correo del usuario [uid], o `null` si no existe.
-  Future<({String? name, String? phone, String? email})?> contact(
+  /// Nombre, teléfono y correo del usuario [uid], y si su cuenta está dada de
+  /// baja, o `null` si no existe.
+  Future<({String? name, String? phone, String? email, bool removed})?> contact(
     String uid,
   ) async {
     final doc = await _firestore
@@ -94,6 +96,7 @@ class AssignedIncidentRemoteDataSource {
       name: data['nombre'] as String?,
       phone: data['telefono'] as String?,
       email: data['correo'] as String?,
+      removed: data['estadoCuenta'] == AccountStatus.removed.value,
     );
   }
 

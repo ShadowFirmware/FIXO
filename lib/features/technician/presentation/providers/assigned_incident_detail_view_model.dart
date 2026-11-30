@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/next_change.dart';
 import '../../../../core/errors/conduct_report_failure.dart';
 import '../../../../core/errors/incident_failure.dart';
 import '../../../../core/utils/date_formats.dart';
@@ -60,6 +61,14 @@ class AssignedIncidentDetailViewModel extends ChangeNotifier {
       technician: _session.currentUser,
       id: _incidentId,
     ).listen(_onIncident, onError: _onError);
+  }
+
+  /// Vuelve a consultar la incidencia, sin dejar de mostrar lo que ya se
+  /// tiene. Se completa al llegar los datos o el error.
+  Future<void> refresh() {
+    final changed = nextChange(this);
+    _listen();
+    return changed;
   }
 
   /// Vuelve a consultar la incidencia después de un error.
@@ -169,7 +178,23 @@ class AssignedIncidentDetailViewModel extends ChangeNotifier {
 
   String get type => incident?.type.label ?? _noData;
   String get housing => _item?.housingLabel ?? _noData;
-  String get residentName => _item?.residentName ?? _noData;
+
+  /// Quien registró la incidencia, con "(dado de baja)" si ya no tiene
+  /// cuenta.
+  String get residentName {
+    final name = _item?.residentName;
+    if (name == null) return _noData;
+    return _item!.residentRemoved ? '$name (dado de baja)' : name;
+  }
+
+  /// Residente activo de la vivienda cuando ya no es quien reportó; es a
+  /// quien hay que contactar. `null` si es el mismo.
+  String? get currentResidentName => _item?.currentResidentName;
+  String get currentResidentPhone => _item?.currentResidentPhone ?? _noData;
+  String get currentResidentEmail => _item?.currentResidentEmail ?? _noData;
+
+  /// Teléfono del residente actual para copiarlo, o `null` si no lo tiene.
+  String? get currentPhoneToCopy => _item?.currentResidentPhone;
   String get residentPhone => _item?.residentPhone ?? _noData;
   String get residentEmail => _item?.residentEmail ?? _noData;
 

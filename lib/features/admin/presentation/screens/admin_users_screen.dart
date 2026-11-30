@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/adaptive_form.dart';
+import '../../../technician/domain/entities/technician_specialty.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../providers/admin_users_view_model.dart';
 import '../widgets/admin_page.dart';
@@ -71,6 +72,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
 
   Future<void> _view(AppUser user) {
     return showAdaptiveForm<void>(
+      backgroundColor: AppColors.surfaceAlt,
       context: context,
       title: 'Detalle del usuario',
       builder: (_) => UserDetails(
@@ -154,7 +156,12 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Toolbar(viewModel: _viewModel),
-                Expanded(child: _content(wide)),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _viewModel.load,
+                    child: _content(wide),
+                  ),
+                ),
               ],
             ),
           ),
@@ -197,6 +204,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
 
   Widget _list(List<AppUser> users) {
     return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
       // Deja espacio para el botón flotante.
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
       itemCount: users.length,
@@ -263,9 +271,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   String _detailOf(AppUser user) => switch (ManagedRole.of(user)) {
     ManagedRole.resident => _viewModel.housingLabel(user.housingId),
     ManagedRole.technician =>
-      user.specialty?.trim().isNotEmpty ?? false
-          ? user.specialty!
-          : 'Sin especialidad',
+      TechnicianSpecialty.display(user.specialty) ?? 'Sin especialidad',
     null => '',
   };
 
@@ -380,6 +386,15 @@ class _ToolbarState extends State<_Toolbar> {
               ],
             ),
           ),
+          if (vm.countLabel case final count?) ...[
+            const SizedBox(height: 8),
+            Text(
+              count,
+              key: const Key('users.count'),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
         ],
       ),
     );
@@ -391,7 +406,9 @@ class _ToolbarState extends State<_Toolbar> {
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         key: Key('users.role.${role?.name ?? 'all'}'),
-        label: Text('$label (${vm.countOf(role)})'),
+        // El conteo va debajo de los filtros, para que quepan en la
+        // pantalla del teléfono.
+        label: Text(label),
         selected: vm.roleFilter == role,
         onSelected: (_) => vm.setRoleFilter(role),
       ),

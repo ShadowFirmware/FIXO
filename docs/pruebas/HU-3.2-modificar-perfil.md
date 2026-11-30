@@ -80,7 +80,7 @@ Para ejecutarlos:
 flutter test test/unitarias/technician
 ```
 
-### 7.1 Formulario — `technician_edit_profile_screen_test.dart`
+### 7.1 Formulario — `hu_3_2_modificar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -96,7 +96,7 @@ flutter test test/unitarias/technician
 | PU-510 | Guardar un correo nuevo | Pide el enlace con el correo en minúsculas, avisa que debe confirmarlo y conserva el correo actual en el perfil |
 | PU-511 | No se puede enviar el enlace | Muestra el motivo, sigue en el formulario y no guarda ningún dato |
 
-### 7.2 Cambio de correo — `technician_email_change_test.dart`
+### 7.2 Cambio de correo — `hu_3_2_modificar_perfil_test.dart`
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -143,8 +143,8 @@ Los errores de Firestore y las validaciones de nombre y teléfono ya están cubi
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-02 | Pendiente | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
-| PM-03 | Pendiente | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-02 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-03 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-01 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-04 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-05 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
@@ -152,7 +152,7 @@ Los errores de Firestore y las validaciones de nombre y teléfono ya están cubi
 | PM-07 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-08 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-09 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
-| PM-10 | Pendiente | 05/11/2026 | Vanessa Negrete Juárez |  |
+| PM-10 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-11 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-12 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-13 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
