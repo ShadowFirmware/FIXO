@@ -143,8 +143,8 @@ Los errores de Firestore y las validaciones de nombre y teléfono ya están cubi
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-02 | Pendiente | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
-| PM-03 | Pendiente | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-02 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-03 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-01 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-04 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-05 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
@@ -152,7 +152,7 @@ Los errores de Firestore y las validaciones de nombre y teléfono ya están cubi
 | PM-07 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-08 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-09 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
-| PM-10 | Pendiente | 05/11/2026 | Vanessa Negrete Juárez |  |
+| PM-10 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-11 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-12 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-13 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

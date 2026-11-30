@@ -135,3 +135,23 @@ flutter test test/unitarias/communication/hu_5_1_chat_incidencia_test.dart
 | PM-05 | Aprobada | 12/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-06 | Aprobada | 12/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-07 | Aprobada | 12/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## Cambios posteriores — 29/11/2026: aviso del chat y mensajes nuevos
+
+Arriba del chat hay un aviso fijo, visible para ambos aunque no haya mensajes: el chat se guarda con la incidencia, puede revisarse si surge algún problema (por ejemplo, en un reporte de conducta) y hay que escribir solo sobre la incidencia. El ícono del chat en el detalle muestra cuántos mensajes nuevos de la otra persona hay ("9+" a partir de diez); se guarda en `incidencias/{id}/lecturas/{uid}` cuándo se vio por última vez.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-767 | Contar mensajes nuevos | Solo los de la otra persona, ya enviados y posteriores a la última vez que se abrió; "9+" desde diez |
+| PU-768 | Marcar como visto | Con el chat abierto, lo que llega se marca como visto, también al salir |
+| PU-769 | Ícono y aviso | El ícono muestra el número y abre el chat; el aviso dice que el chat se guarda y puede revisarse |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-08 | Aviso del chat | Abrir el chat de una incidencia, con y sin mensajes, como residente y como técnico | El aviso aparece arriba en ambos casos |
+| PM-09 | Mensajes nuevos | Con el residente fuera del chat, el técnico envía dos mensajes; el residente abre el detalle y luego el chat | El ícono muestra 2; al abrir el chat y volver, desaparece |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-08 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-09 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

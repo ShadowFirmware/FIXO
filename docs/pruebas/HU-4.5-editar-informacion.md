@@ -1,4 +1,4 @@
-# Plan de pruebas — HU 4.5 Editar información de residentes y técnicos
+    # Plan de pruebas — HU 4.5 Editar información de residentes y técnicos
 
 | Dato | Valor |
 |---|---|
@@ -137,4 +137,4 @@ Al editar a un técnico, sus especialidades se eligen del catálogo (Luz, Agua, 
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-14 | Pendiente | | | |
+| PM-14 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

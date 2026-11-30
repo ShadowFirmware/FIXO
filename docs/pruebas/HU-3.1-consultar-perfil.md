@@ -135,3 +135,19 @@ flutter test test/unitarias/technician
 | PM-06 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-07 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
 | PM-08 | Aprobada | 05/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+
+## Cambios posteriores — 29/11/2026: estado de conducta
+
+En la sección Cuenta del perfil se muestra el estado de conducta (HU 7.4), de solo lectura, con los reportes validados si hay alguno, por ejemplo "Medio · 2 reportes validados". Sin estado guardado se muestra "Bueno", que es como empieza todo usuario.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-770 | Estado de conducta | "Bueno" sin reportes; con reportes, el estado y cuántos se validaron |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-09 | Estado de conducta | Abrir el perfil de un usuario sin reportes y de otro con reportes validados | Se ve "Bueno" en el primero y el estado con el número de reportes en el segundo |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-09 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

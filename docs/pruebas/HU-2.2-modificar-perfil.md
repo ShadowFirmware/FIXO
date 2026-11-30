@@ -155,7 +155,7 @@ La sesión no se cierra al pedir el cambio de correo. Al volver a la app y al ab
 | PM-06 | Aprobada | 20/10/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-07 | Aprobada | 20/10/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-08 | Aprobada | 20/10/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
-| PM-09 | Pendiente | | | |
+| PM-09 | Aprobada | 20/10/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 
 ### Automatizadas — correo confirmado con la sesión abierta
 

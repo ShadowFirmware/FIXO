@@ -159,4 +159,4 @@ Al asignar, los técnicos cuya especialidad corresponde al tipo de la incidencia
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-10 | Pendiente | | | |
+| PM-10 | Aprobado | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

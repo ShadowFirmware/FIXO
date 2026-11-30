@@ -148,10 +148,10 @@ flutter test test/unitarias/admin/hu_7_4_gestionar_conducta_sanciones_test.dart
 | PM-04 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
 | PM-05 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
 | PM-06 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-07 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple (corregida el 28/11/2026) |
+| PM-07 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
 | PM-08 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-09 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple (corregida el 28/11/2026) |
-| PM-10 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple (corregida el 28/11/2026) |
+| PM-09 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
+| PM-10 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
 
 ### Automatizadas — 28/11/2026
 
@@ -159,3 +159,19 @@ flutter test test/unitarias/admin/hu_7_4_gestionar_conducta_sanciones_test.dart
 |---|---|---|
 | HU 7.4 (PU-740 a PU-749 y PU-758 a PU-761) | 14 | Aprobadas |
 | Proyecto completo (`flutter test`) | 439 | Aprobadas |
+
+## Cambios posteriores — 29/11/2026: cuentas dadas de baja
+
+Se puede reportar y validar a un usuario dado de baja: el reporte cuenta como antecedente y para su estado de conducta, pero su cuenta sigue dada de baja. Antes, la sanción la cambiaba a suspendida o deshabilitada, y al terminar la suspensión, o desde Usuarios, podía volver a entrar. También se corrigió el motivo del aviso de un reporte validado (PU-762).
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-772 | Validar reportes de una cuenta dada de baja | Suben los reportes validados y el estado de conducta, pero no cambia el estado de la cuenta; solo se genera la advertencia |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-11 | Reporte de un usuario dado de baja | Validar un segundo reporte contra un residente dado de baja | En `usuarios`, `estadoCuenta` sigue en `baja`; suben `reportesValidados` y `estadoConducta` |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-11 | Pendiente | 30/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |

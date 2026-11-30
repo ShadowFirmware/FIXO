@@ -40,12 +40,12 @@ Verificar que el administrador pueda consultar las incidencias en estado "Pendie
 |---|---|---|
 | CA-1 | Mostrar las incidencias que se encuentran en estado "Pendiente" | PU-416, PU-419, PM-02, PM-03, PM-14, PM-15 |
 | CA-2 | Cada incidencia muestra número de reporte, nombre, tipo, detalles, evidencias, departamento, usuario que la reportó y fecha de creación | PU-428, PU-435, PM-04, PM-05, PM-06 |
-| CA-3 | Ordenar por fecha de creación, mostrando primero las más antiguas | PU-417, PU-426, PU-427, PM-07, PM-10 |
+| CA-3 | Ordenar por fecha de creación, mostrando primero las más antiguas | PU-426, PU-427, PM-07, PM-10 |
 | CA-4 | Filtrar las incidencias por tipo | PU-418, PU-436, PM-08, PM-09 |
 | CA-5 | La información corresponde a los registros almacenados en el sistema | PU-416, PU-428, PU-429, PM-06, PM-13 |
 | CA-6 | Al cambiar de estado (asignada o rechazada) la incidencia desaparece del apartado | PU-419, PU-421 a PU-425, PU-437, PM-14, PM-15, PM-16 |
-| CA-7 | Acceso desde el menú de hamburguesa ("Reportes pendientes") | PM-01 |
-| CA-8 | El inicio muestra 3 incidencias y el botón "Ver más" lleva al apartado | PU-417, PU-433, PU-434, PM-10, PM-11, PM-12 |
+| CA-7 | Acceso desde el inicio del administrador (ya no hay opción aparte en el menú) | PM-01 |
+| CA-8 | El inicio muestra todas las pendientes | PU-433, PU-434, PM-10, PM-12 |
 
 ## 4. Tipos de prueba
 
@@ -88,7 +88,6 @@ flutter test test/unitarias/admin/hu_4_8_consultar_incidencias_pendientes_test.d
 | ID | Caso | Resultado esperado |
 |---|---|---|
 | PU-416 | Llegan 4 incidencias pendientes de Firestore | Deja de cargar y muestra las 4 en el orden recibido |
-| PU-417 | Lista para el inicio | Solo las 3 más antiguas (1, 2 y 3) y `hasMore` verdadero |
 | PU-418 | Filtrar por Agua, por Otros y quitar el filtro | Solo las de agua (1 y 3); ninguna; vuelven las 4 |
 | PU-419 | Firestore deja de enviar una incidencia (cambió de estado) | Desaparece de la lista sin recargar |
 | PU-420 | Falla la conexión | Se muestra "No hay conexión a internet. Revisa tu conexión e inténtalo de nuevo." |
@@ -114,7 +113,7 @@ flutter test test/unitarias/admin/hu_4_8_consultar_incidencias_pendientes_test.d
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
-| PU-433 | Inicio con 4 pendientes; pulsar "Ver más" | Se ven las incidencias 1 a 3, no la 4; "Ver más" abre la ruta de reportes pendientes |
+| PU-433 | Inicio con 4 pendientes | Se ven las 4 y el total; no existe el botón "Ver más" |
 | PU-434 | Inicio sin pendientes | "No hay reportes por el momento" |
 | PU-435 | Tabla en PC | Columnas No. reporte, Nombre, Tipo, Detalles, Evidencias, Departamento, Reportó, Fecha de creación y Opciones; "INC-0001", "1 (ver)", "1 de octubre de 2026, 9:30 a. m.", departamento, residente y botones Asignar y Rechazar en cada fila |
 | PU-436 | Filtro Luz y filtro Otros | Solo "INC-0002"; luego "No hay incidencias pendientes de tipo Otros" |

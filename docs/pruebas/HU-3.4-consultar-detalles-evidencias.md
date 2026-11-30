@@ -133,3 +133,19 @@ flutter test test/unitarias/technician/hu_3_4_consultar_detalles_evidencias_test
 | PM-06 | Aprobada | 08/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-07 | Aprobada | 08/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
 | PM-08 | Aprobada | 08/11/2026 | Luis Pablo Pérez Fuentes | Sin observaciones |
+
+## Cambios posteriores — 29/11/2026: residente actual
+
+Si la vivienda de la incidencia ya tiene otro residente activo (por ejemplo, porque quien reportó se dio de baja), el detalle del técnico agrega la sección "Residente actual" con su nombre, teléfono y correo, y junto a quien reportó dice "(dado de baja)" si ya no tiene cuenta.
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| PU-771 | Residente actual | Con otro residente en la vivienda se ven ambos y quien reportó aparece como dado de baja; con el mismo residente no se repite |
+
+| ID | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| PM-09 | Residente dado de baja | Dar de baja al residente de una incidencia asignada, asignar la vivienda a otro y abrir la incidencia como técnico | "Reportó: … (dado de baja)" y la sección "Residente actual" con el nuevo residente |
+
+| ID | Resultado | Fecha | Responsable | Observaciones |
+|---|---|---|---|---|
+| PM-09 | Pendiente | | | |

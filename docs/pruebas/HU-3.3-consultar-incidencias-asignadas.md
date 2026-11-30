@@ -83,12 +83,12 @@ flutter test test/unitarias/technician/hu_3_3_consultar_incidencias_asignadas_te
 
 | ID | Tarea | Caso | Resultado esperado |
 |---|---|---|---|
-| PU-521 | T 3.3.2, T 3.3.3 | Cargar tres incidencias y filtrar por estado | Se consulta el técnico en sesión; conteos 3 / 2 / 1; el filtro muestra solo las del estado elegido |
+| PU-521 | T 3.3.2 | Cargar tres incidencias | Se consulta el técnico en sesión y se cargan las 3 |
 | PU-522 | T 3.3.3, T 3.3.5 | Filtrar un estado sin incidencias y luego resolver la única incidencia | Mensaje del estado sin incidencias; al resolverse sale de la lista y aparece el mensaje de que no hay asignadas |
 | PU-523 | T 3.3.2 | Falla la consulta | Se muestra el mensaje del error |
-| PU-524 | T 3.3.1, T 3.3.3, T 3.3.4 | Lista con tres incidencias y filtro "En proceso" en la pantalla | Número, nombre, tipo, departamento, residente y llegada estimada; chips con sus cantidades; el filtro oculta las demás |
+| PU-524 | T 3.3.1, T 3.3.4 | Lista con tres incidencias en la pantalla | Número, nombre, tipo, departamento, residente y llegada estimada; sin filtros |
 | PU-525 | T 3.3.4 | Tocar una incidencia | Se abre el detalle de esa incidencia |
-| PU-526 | T 3.3.5 | Sin incidencias y con un filtro sin resultados | Mensaje informativo sin filtros; "Ver todas" vuelve a mostrar la lista |
+| PU-526 | T 3.3.5 | Sin incidencias y después con una | Mensaje informativo; al llegar la incidencia se muestra |
 | PU-527 | T 3.3.4 | Detalle propio y de otro técnico | Tipo, departamento, hora estimada, descripción, residente y teléfono; la de otro técnico muestra "Esta incidencia no está asignada a ti." |
 
 ## 8. Casos de prueba manuales

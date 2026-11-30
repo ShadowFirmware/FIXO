@@ -141,4 +141,4 @@ La especialidad ya no se escribe: se elige del catálogo, que usa los mismos nom
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-10 | Pendiente | | | |
+| PM-10 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |

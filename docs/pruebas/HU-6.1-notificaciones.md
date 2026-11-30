@@ -183,5 +183,5 @@ Al tocar un aviso en la pestaña o sección "Avisos" se abre una ventana con su 
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-12 | Pendiente | | | |
-| PM-13 | Pendiente | | | |
+| PM-12 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-13 | Aprobada | 30/11/2026 | Vanessa Negrete Juárez | Sin observaciones |
