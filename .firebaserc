@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "fixo-a7763",
+    "dev": "fixo-a7763",
+    "prod": "fixo-prod-2026"
+  }
+}

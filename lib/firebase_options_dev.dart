@@ -4,17 +4,11 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
-/// Default [FirebaseOptions] for use with your Firebase apps.
+/// [FirebaseOptions] del ambiente de desarrollo (proyecto `fixo-a7763`).
 ///
-/// Example:
-/// ```dart
-/// import 'firebase_options.dart';
-/// // ...
-/// await Firebase.initializeApp(
-///   options: DefaultFirebaseOptions.currentPlatform,
-/// );
-/// ```
-class DefaultFirebaseOptions {
+/// La app no lo usa directamente: `DefaultFirebaseOptions` elige este o el
+/// de producción según el ambiente.
+class DevFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;
@@ -48,7 +42,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBARaHt8qWX5uxJ8NS-rDDBPsAPfUZemEs',
-    appId: '1:322034326921:android:7b0cdc6abb344855ea1558',
+    appId: '1:322034326921:android:700ea33adb8e547fea1558',
     messagingSenderId: '322034326921',
     projectId: 'fixo-a7763',
     databaseURL: 'https://fixo-a7763-default-rtdb.firebaseio.com',

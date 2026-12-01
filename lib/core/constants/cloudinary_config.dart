@@ -1,3 +1,5 @@
+import '../config/app_environment.dart';
+
 /// Cuenta de Cloudinary donde se guardan las fotos y videos de evidencia.
 ///
 /// El proyecto usa el plan Spark de Firebase, que no incluye Storage, así
@@ -12,6 +14,12 @@ abstract final class CloudinaryConfig {
   static const String cloudName = 'a60rrjpn';
   static const String uploadPreset = 'n752cjos';
 
-  /// Carpeta raíz de las evidencias dentro de la cuenta.
-  static const String folder = 'fixo';
+  /// Carpeta raíz de las evidencias dentro de la cuenta. Cada ambiente usa
+  /// la suya para que las pruebas no se mezclen con las evidencias reales.
+  static String get folder => folderFor(AppEnvironment.current);
+
+  static String folderFor(AppEnvironment environment) => switch (environment) {
+    AppEnvironment.dev => 'fixo',
+    AppEnvironment.prod => 'fixo-prod',
+  };
 }

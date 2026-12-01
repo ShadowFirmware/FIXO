@@ -4,15 +4,15 @@
       "android": {
         "default": {
           "projectId": "fixo-a7763",
-          "appId": "1:322034326921:android:7b0cdc6abb344855ea1558",
-          "fileOutput": "android/app/google-services.json"
+          "appId": "1:322034326921:android:700ea33adb8e547fea1558",
+          "fileOutput": "android/app/firebase/dev/google-services.json"
         }
       },
       "dart": {
-        "lib/firebase_options.dart": {
+        "lib/firebase_options_dev.dart": {
           "projectId": "fixo-a7763",
           "configurations": {
-            "android": "1:322034326921:android:7b0cdc6abb344855ea1558"
+            "android": "1:322034326921:android:700ea33adb8e547fea1558"
           }
         }
       }
@@ -20,5 +20,14 @@
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8181
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
   }
 }
