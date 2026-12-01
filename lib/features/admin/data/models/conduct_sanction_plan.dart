@@ -62,8 +62,9 @@ abstract final class ConductSanctionPlan {
     required DateTime now,
     bool hasActiveIncidents = false,
   }) {
-    if (decision != ConductReportStatus.validated || user == null)
+    if (decision != ConductReportStatus.validated || user == null) {
       return const {};
+    }
 
     final current = (user['reportesValidados'] as num?)?.toInt() ?? 0;
     final next = current + 1;
