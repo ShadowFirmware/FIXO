@@ -12,3 +12,9 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Reportes y salidas de Gradle.
+/build/
+
+# Se genera en cada compilación desde app/firebase/<ambiente>/.
+/app/google-services.json

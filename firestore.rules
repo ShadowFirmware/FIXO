@@ -1,0 +1,212 @@
+rules_version = '2';
+
+// Reglas de FIXO por rol. Se publican en producción (fixo-prod-2026) y se
+// prueban contra el emulador con firestore-tests/ (ver
+// docs/ambientes-y-release.md).
+//
+// Roles: el administrador gestiona todo; el residente solo ve lo de su
+// vivienda y el técnico lo que tiene asignado. Ningún usuario puede cambiar
+// su propio rol, vivienda, estado de cuenta ni conducta.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Funciones comunes -------------------------------------------------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/usuarios/$(uid));
+    }
+
+    function me() {
+      return userDoc(request.auth.uid).data;
+    }
+
+    function hasProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    function isActive() {
+      return hasProfile() && me().estadoCuenta == 'activa';
+    }
+
+    function isAdmin() {
+      return isActive() && me().rol == 'admin';
+    }
+
+    function isTechnician() {
+      return hasProfile() && me().rol == 'tecnico';
+    }
+
+    function isResident() {
+      return hasProfile() && me().rol == 'residente';
+    }
+
+    // Solo cambian los campos de [keys].
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function incident(id) {
+      return get(/databases/$(database)/documents/incidencias/$(id)).data;
+    }
+
+    function housingResident(housingId) {
+      return housingId is string && housingId != ''
+        ? get(/databases/$(database)/documents/viviendas/$(housingId)).data.get('residenteActivoId', null)
+        : null;
+    }
+
+    // Técnico asignado o residente activo de la vivienda (HU-5.1).
+    function inChat(incidentId) {
+      let data = incident(incidentId);
+      return data.get('tecnicoId', null) == request.auth.uid
+        || housingResident(data.get('viviendaId', '')) == request.auth.uid;
+    }
+
+    // --- Usuarios ----------------------------------------------------------
+
+    match /usuarios/{uid} {
+      // Cada quien ve su perfil; los técnicos y el administrador son
+      // visibles para todos (nombre del técnico asignado, avisos a los
+      // administradores) y el técnico ve a los residentes que atiende. Un
+      // residente nunca ve los datos de otro residente.
+      allow read: if signedIn() && (
+        request.auth.uid == uid
+        || isAdmin()
+        || resource.data.rol in ['admin', 'tecnico']
+        || isTechnician()
+      );
+
+      allow create, delete: if isAdmin();
+
+      allow update: if isAdmin()
+        // Datos de contacto y cambio de correo (HU-2.2, HU-3.2, HU-4.2).
+        || (request.auth.uid == uid && onlyChanges([
+              'nombre', 'telefono', 'correo', 'correoPendiente',
+              'enlaceCorreoEnviado']))
+        // El técnico vuelve a quedar disponible al finalizar (HU-3.7).
+        || (request.auth.uid == uid && resource.data.rol == 'tecnico'
+            && onlyChanges(['disponible']))
+        // Al terminar una suspensión temporal la cuenta se reactiva al
+        // iniciar sesión (HU-6.1), nunca antes.
+        || (request.auth.uid == uid
+            && resource.data.estadoCuenta == 'suspendida'
+            && resource.data.suspendidaHasta is timestamp
+            && resource.data.suspendidaHasta <= request.time
+            && request.resource.data.estadoCuenta == 'activa'
+            && request.resource.data.suspendidaHasta == null
+            && onlyChanges(['estadoCuenta', 'suspendidaHasta']));
+    }
+
+    // --- Viviendas ---------------------------------------------------------
+
+    match /viviendas/{housingId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // --- Incidencias -------------------------------------------------------
+
+    match /incidencias/{incidentId} {
+      allow read: if signedIn() && (
+        isAdmin()
+        || resource.data.tecnicoId == request.auth.uid
+        || resource.data.creadaPor == request.auth.uid
+        || (isResident() && resource.data.viviendaId == me().viviendaId)
+      );
+
+      // El residente registra incidencias de su vivienda, siempre
+      // pendientes y sin técnico (HU-2.3).
+      allow create: if isActive() && isResident()
+        && request.resource.data.creadaPor == request.auth.uid
+        && request.resource.data.viviendaId == me().viviendaId
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.get('tecnicoId', null) == null;
+
+      // El técnico asignado comienza la atención, registra la solución y
+      // finaliza (HU-3.5 a HU-3.7); no puede reasignarla ni cambiar sus
+      // datos.
+      allow update: if isAdmin()
+        || (isActive() && isTechnician()
+            && resource.data.tecnicoId == request.auth.uid
+            && onlyChanges([
+                 'estado', 'fechaInicioAtencion', 'solucion',
+                 'evidenciasDespues', 'fechaSolucion', 'fechaResolucion',
+                 'chatCerrado'])
+            && request.resource.data.estado in ['asignada', 'en_proceso', 'resuelta']);
+
+      allow delete: if isAdmin();
+
+      // Chat de la incidencia (HU-5.1): solo se agregan mensajes, a nombre
+      // de quien los envía y mientras la incidencia está activa.
+      match /mensajes/{messageId} {
+        allow read: if signedIn() && (isAdmin() || inChat(incidentId));
+        allow create: if isActive() && inChat(incidentId)
+          && request.resource.data.autorId == request.auth.uid
+          && incident(incidentId).estado in ['asignada', 'en_proceso']
+          && incident(incidentId).get('chatCerrado', false) != true;
+        allow update, delete: if false;
+      }
+
+      // Última vez que cada quien abrió el chat (mensajes sin leer).
+      match /lecturas/{uid} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // --- Reportes de conducta (HU-7.x) -------------------------------------
+
+    match /reportesConducta/{reportId} {
+      // Leer uno que no existe solo dice que todavía no se ha levantado.
+      allow get: if signedIn() && (
+        resource == null
+        || isAdmin()
+        || resource.data.reportanteId == request.auth.uid
+      );
+      allow list: if signedIn() && (
+        isAdmin() || resource.data.reportanteId == request.auth.uid
+      );
+      allow create: if isActive()
+        && request.resource.data.reportanteId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // --- Avisos (HU-6.1) ---------------------------------------------------
+
+    match /notificaciones/{noticeId} {
+      allow read: if signedIn() && resource.data.usuarioId == request.auth.uid;
+
+      // Los avisos se crean junto con el cambio que los provoca, para otros
+      // usuarios; siempre nuevos y sin leer.
+      allow create: if hasProfile()
+        && request.resource.data.keys().hasOnly([
+             'usuarioId', 'tipo', 'titulo', 'mensaje', 'refId', 'leida',
+             'fecha'])
+        && request.resource.data.usuarioId is string
+        && request.resource.data.leida == false;
+
+      // Cada quien solo marca como leídos los suyos.
+      allow update: if signedIn()
+        && resource.data.usuarioId == request.auth.uid
+        && onlyChanges(['leida']);
+
+      allow delete: if false;
+    }
+
+    // --- Contadores de folios ----------------------------------------------
+
+    match /contadores/{name} {
+      allow read: if signedIn();
+      // Solo avanzan de uno en uno (incidencias y reportes de conducta).
+      allow write: if isActive()
+        && request.resource.data.keys().hasOnly(['ultimoFolio'])
+        && request.resource.data.ultimoFolio is int
+        && (resource == null
+            || request.resource.data.ultimoFolio == resource.data.ultimoFolio + 1);
+    }
+  }
+}
