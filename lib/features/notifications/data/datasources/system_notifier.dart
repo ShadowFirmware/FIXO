@@ -47,7 +47,8 @@ class LocalSystemNotifier implements SystemNotifier {
     if (!supported || _ready) return;
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // Silueta blanca del símbolo (tool/generar_iconos.py).
+        android: AndroidInitializationSettings('@drawable/ic_notificacion'),
         // El permiso se pide aparte, con la explicación de FIXO.
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El ícono de las notificaciones (HU-6.1) solo se usa por nombre desde
+     Dart; sin esto, la reducción de recursos del release lo quitaría. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notificacion" />
