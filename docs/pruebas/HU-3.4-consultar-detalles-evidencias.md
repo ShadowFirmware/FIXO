@@ -148,4 +148,4 @@ Si la vivienda de la incidencia ya tiene otro residente activo (por ejemplo, por
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-09 | Pendiente | | | |
+| PM-09 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
