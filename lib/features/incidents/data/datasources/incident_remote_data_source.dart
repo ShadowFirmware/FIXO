@@ -88,11 +88,17 @@ class IncidentRemoteDataSource {
 
   /// La primera vez no existe el contador: se continúa después de las
   /// incidencias que ya se hayan capturado a mano.
+  ///
+  /// Con las reglas de producción un residente no puede consultar todas las
+  /// incidencias; ahí la base empieza vacía, así que el primer folio es 1.
   Future<int> _highestExistingFolio() async {
-    final last = await _incidents
-        .orderBy('folio', descending: true)
-        .limit(1)
-        .get();
+    final QuerySnapshot<Map<String, dynamic>> last;
+    try {
+      last = await _incidents.orderBy('folio', descending: true).limit(1).get();
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') return 0;
+      rethrow;
+    }
     if (last.docs.isEmpty) return 0;
     return (last.docs.first.data()['folio'] as num?)?.toInt() ?? 0;
   }
