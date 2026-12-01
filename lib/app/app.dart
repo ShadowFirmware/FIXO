@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import '../core/config/app_environment.dart';
+import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import '../features/auth/presentation/providers/auth_session.dart';
 import '../features/notifications/presentation/providers/notification_alerts.dart';
@@ -72,7 +74,7 @@ class _FixoAppState extends State<FixoApp> with WidgetsBindingObserver {
     return MaterialApp(
       navigatorKey: _navigatorKey,
       scaffoldMessengerKey: _messengerKey,
-      title: 'FIXO',
+      title: AppEnvironment.current.isProduction ? 'FIXO' : 'FIXO Dev',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       // Textos del sistema (calendario, copiar y pegar) en español.
@@ -86,6 +88,16 @@ class _FixoAppState extends State<FixoApp> with WidgetsBindingObserver {
         AppRouter.onGenerateRoute(RouteSettings(name: initialRoute)),
       ],
       onGenerateRoute: AppRouter.onGenerateRoute,
+      // En desarrollo, una franja en la esquina evita confundirla con la
+      // app de producción.
+      builder: AppEnvironment.current.isProduction
+          ? null
+          : (context, child) => Banner(
+              message: 'DEV',
+              location: BannerLocation.topEnd,
+              color: AppColors.orange,
+              child: child ?? const SizedBox.shrink(),
+            ),
     );
   }
 }

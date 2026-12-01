@@ -143,15 +143,15 @@ flutter test test/unitarias/admin/hu_7_4_gestionar_conducta_sanciones_test.dart
 | ID | Resultado | Fecha      | Responsable             | Observaciones     |
 |---|-----------|------------|-------------------------|-------------------|
 | PM-01 | Aprobado  | 25/11/2026 | Diego Daniel Gomez Nava | Sin observaciones |
-| PM-02 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-03 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-04 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-05 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-06 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-07 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-08 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-09 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
-| PM-10 | Pendiente | 28/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
+| PM-02 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-03 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-04 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-05 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-06 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-07 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-08 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-09 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
+| PM-10 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |
 
 ### Automatizadas — 28/11/2026
 
@@ -174,4 +174,4 @@ Se puede reportar y validar a un usuario dado de baja: el reporte cuenta como an
 
 | ID | Resultado | Fecha | Responsable | Observaciones |
 |---|---|---|---|---|
-| PM-11 | Pendiente | 30/11/2026 | Diego Daniel Gomez Nava | Revisada en código: cumple |
+| PM-11 | Aprobada | 01/12/2026 | Vanessa Negrete Juárez | Sin observaciones |

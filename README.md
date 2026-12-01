@@ -15,3 +15,14 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Ambientes y release
+
+FIXO tiene dos ambientes: desarrollo (`fixo-a7763`) y producción (`fixo-prod-2026`).
+
+```bash
+flutter run                                # desarrollo ("FIXO Dev")
+flutter run --dart-define=FIXO_ENV=prod    # producción ("FIXO")
+```
+
+Cómo compilar el release, firmarlo, probar las reglas de Firestore y lo que se revisa antes de publicar: [docs/ambientes-y-release.md](docs/ambientes-y-release.md).

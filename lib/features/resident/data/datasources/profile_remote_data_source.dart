@@ -59,12 +59,22 @@ class ProfileRemoteDataSource {
     });
   }
 
+  /// Revisa que ningún otro usuario tenga [email]. Con las reglas de
+  /// producción un residente no puede consultar los perfiles de otros
+  /// residentes: en ese caso no se revisa aquí y Firebase Authentication
+  /// sigue impidiendo usar un correo que ya tiene otra cuenta.
   Future<void> _ensureEmailIsFree(String uid, String email) async {
-    final query = await _firestore
-        .collection(FirestoreCollections.users)
-        .where('correo', isEqualTo: email)
-        .limit(5)
-        .get();
+    final QuerySnapshot<Map<String, dynamic>> query;
+    try {
+      query = await _firestore
+          .collection(FirestoreCollections.users)
+          .where('correo', isEqualTo: email)
+          .limit(5)
+          .get();
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') return;
+      rethrow;
+    }
 
     for (final doc in query.docs) {
       if (doc.id != uid) throw ProfileFailure.emailTaken;

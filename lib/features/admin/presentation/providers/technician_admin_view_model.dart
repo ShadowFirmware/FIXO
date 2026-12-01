@@ -95,8 +95,9 @@ class TechnicianAdminViewModel extends ChangeNotifier {
 
   String? _validatePassword(String value) {
     if (value.isEmpty) return 'Ingresa una contraseña';
-    if (value.length < 8)
+    if (value.length < 8) {
       return 'La contraseña debe tener al menos 8 caracteres';
+    }
     return null;
   }
 
